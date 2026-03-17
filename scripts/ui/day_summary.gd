@@ -4,15 +4,33 @@ extends CanvasLayer
 @onready var summary_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/SummaryLabel
 @onready var continue_btn: Button = $Panel/MarginContainer/VBoxContainer/ContinueBtn
 
+var _gold_start: int = 0
+var _harvests: int = 0
+var _brews: int = 0
+
 func _ready() -> void:
 	panel.visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
 	TimeManager.day_ending.connect(_show_summary)
+	TimeManager.day_changed.connect(_on_new_day)
+	EventBus.action_performed.connect(_on_action)
 	continue_btn.pressed.connect(_on_continue)
+	_gold_start = Inventory.gold
+
+func _on_new_day(_day: int) -> void:
+	_gold_start = Inventory.gold
+	_harvests = 0
+	_brews = 0
+
+func _on_action(action: String, _tile: Vector2i) -> void:
+	if action == "harvest":
+		_harvests += 1
+	elif action == "brew":
+		_brews += 1
 
 func _show_summary() -> void:
 	get_tree().paused = true
-	var text := "[center]第%d天结束[/center]\n\n" % TimeManager.day
+	var gold_diff: int = Inventory.gold - _gold_start
 	var planted := 0
 	var mature := 0
 	for pos in FarmManager.tiles:
@@ -21,9 +39,22 @@ func _show_summary() -> void:
 			planted += 1
 		elif tile["state"] == FarmManager.TileState.MATURE:
 			mature += 1
+
+	var text := "[center]第%d天结束[/center]\n\n" % TimeManager.day
 	text += "种植中: %d 块\n" % planted
 	text += "已成熟: %d 块\n" % mature
-	text += "灵石: %d\n" % Inventory.gold
+	if _harvests > 0:
+		text += "今日收获: %d 次\n" % _harvests
+	if _brews > 0:
+		text += "今日炼丹: %d 次\n" % _brews
+	text += "灵石: %d" % Inventory.gold
+	if gold_diff != 0:
+		var sign := "+" if gold_diff > 0 else ""
+		text += " ([color=%s]%s%d[/color])" % [
+			"#66ff77" if gold_diff > 0 else "#ff6666",
+			sign, gold_diff
+		]
+	text += "\n"
 	summary_label.text = text
 	panel.visible = true
 

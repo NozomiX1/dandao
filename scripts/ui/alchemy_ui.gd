@@ -33,6 +33,7 @@ func _open() -> void:
 	_quality_a = 0
 	_quality_b = 0
 	result_label.text = ""
+	result_label.remove_theme_color_override("font_color")
 	_update_slots()
 	_update_recipe_book()
 	panel.visible = true
@@ -88,18 +89,18 @@ func _start_brew() -> void:
 	var key_b := _slot_b + ":" + str(_quality_b)
 	if key_a == key_b:
 		if not Inventory.has_item(key_a, 2):
-			result_label.text = "材料不足！"
+			_set_result("材料不足！", Color(1, 0.4, 0.4))
 			return
 	else:
 		if not Inventory.has_item(key_a) or not Inventory.has_item(key_b):
-			result_label.text = "材料不足！"
+			_set_result("材料不足！", Color(1, 0.4, 0.4))
 			return
 
 	var recipe_id := AlchemyManager.find_recipe(_slot_a, _slot_b)
 	if recipe_id == "":
 		Inventory.remove_item(key_a)
 		Inventory.remove_item(key_b)
-		result_label.text = "炼丹失败…配方不对"
+		_set_result("炼丹失败…配方不对", Color(1, 0.4, 0.4))
 		_slot_a = ""
 		_slot_b = ""
 		_update_slots()
@@ -115,13 +116,14 @@ func _on_fire_finished(fire_modifier: int) -> void:
 	var recipe_id := AlchemyManager.find_recipe(_slot_a, _slot_b)
 	var quality := AlchemyManager.calculate_quality(recipe_id, _quality_a, _quality_b, fire_modifier)
 	Inventory.add_elixir(recipe_id, quality)
+	EventBus.action_performed.emit("brew", Vector2i.ZERO)
 	var is_new := AlchemyManager.discover(recipe_id)
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var quality_name := ItemDB.get_quality_name(quality)
 	if is_new:
-		result_label.text = "新丹方！%s(%s)" % [recipe.get("name", ""), quality_name]
+		_set_result("新丹方！%s(%s)" % [recipe.get("name", ""), quality_name], Color(1, 0.9, 0.3))
 	else:
-		result_label.text = "炼成 %s(%s)" % [recipe.get("name", ""), quality_name]
+		_set_result("炼成 %s(%s)" % [recipe.get("name", ""), quality_name], Color(0.4, 1, 0.5))
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		EventBus.show_floating_text.emit("炼成 %s" % recipe.get("name", ""), player.position - Vector2(0, 16), Color(0.9, 0.6, 1.0))
@@ -129,6 +131,10 @@ func _on_fire_finished(fire_modifier: int) -> void:
 	_slot_b = ""
 	_update_slots()
 	_update_recipe_book()
+
+func _set_result(text: String, color: Color) -> void:
+	result_label.text = text
+	result_label.add_theme_color_override("font_color", color)
 
 func _update_recipe_book() -> void:
 	if _selecting_slot != "":

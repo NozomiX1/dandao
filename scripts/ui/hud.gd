@@ -2,12 +2,16 @@ extends CanvasLayer
 
 @onready var time_label: Label = $MarginContainer/HBoxContainer/TimeLabel
 @onready var gold_label: Label = $MarginContainer/HBoxContainer/GoldLabel
+@onready var save_indicator: Label = $SaveIndicator
 
 var _gold_tween: Tween
+var _save_tween: Tween
 
 func _ready() -> void:
 	TimeManager.time_changed.connect(_on_time_changed)
 	Inventory.gold_changed.connect(_on_gold_changed)
+	EventBus.game_saved.connect(_on_game_saved)
+	save_indicator.modulate.a = 0.0
 	_update()
 
 func _on_time_changed(_h: int, _m: int) -> void:
@@ -36,3 +40,12 @@ func _flash_gold() -> void:
 	_gold_tween.tween_property(gold_label, "scale", Vector2.ONE, 0.2)
 	_gold_tween.tween_interval(0.3)
 	_gold_tween.tween_callback(func(): gold_label.remove_theme_color_override("font_color"))
+
+func _on_game_saved() -> void:
+	if _save_tween:
+		_save_tween.kill()
+	save_indicator.text = "已保存"
+	save_indicator.modulate.a = 1.0
+	_save_tween = create_tween()
+	_save_tween.tween_interval(1.5)
+	_save_tween.tween_property(save_indicator, "modulate:a", 0.0, 0.5)
