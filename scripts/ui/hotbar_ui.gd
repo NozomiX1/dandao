@@ -71,13 +71,16 @@ func _update_slot(index: int) -> void:
 	var item_id: String = Hotbar.slots[index]
 	if item_id == "":
 		label.text = ""
-	elif item_id == "hoe":
-		label.text = "锄"
-	elif item_id == "watering_can":
-		label.text = "水"
+	elif item_id == "hoe" or item_id == "watering_can":
+		label.text = "锄" if item_id == "hoe" else "水"
 	elif ItemDB.is_seed(item_id):
+		var count := Inventory.get_count(item_id)
+		if count <= 0:
+			Hotbar.set_slot(index, "")
+			label.text = ""
+			return
 		var herb := ItemDB.get_herb(ItemDB.get_herb_id_from_seed(item_id))
-		label.text = herb.get("name", "?").left(1)
+		label.text = "%s%d" % [herb.get("name", "?").left(1), count]
 	else:
 		label.text = item_id.left(1)
 
