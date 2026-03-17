@@ -3,6 +3,8 @@ extends CanvasLayer
 @onready var time_label: Label = $MarginContainer/HBoxContainer/TimeLabel
 @onready var gold_label: Label = $MarginContainer/HBoxContainer/GoldLabel
 
+var _gold_tween: Tween
+
 func _ready() -> void:
 	TimeManager.time_changed.connect(_on_time_changed)
 	Inventory.gold_changed.connect(_on_gold_changed)
@@ -13,6 +15,7 @@ func _on_time_changed(_h: int, _m: int) -> void:
 
 func _on_gold_changed(_amount: int) -> void:
 	_update_gold()
+	_flash_gold()
 
 func _update() -> void:
 	_update_time()
@@ -23,3 +26,13 @@ func _update_time() -> void:
 
 func _update_gold() -> void:
 	gold_label.text = "灵石:%d" % Inventory.gold
+
+func _flash_gold() -> void:
+	if _gold_tween:
+		_gold_tween.kill()
+	gold_label.add_theme_color_override("font_color", Color(1, 0.9, 0.3))
+	_gold_tween = create_tween()
+	_gold_tween.tween_property(gold_label, "scale", Vector2(1.3, 1.3), 0.1)
+	_gold_tween.tween_property(gold_label, "scale", Vector2.ONE, 0.2)
+	_gold_tween.tween_interval(0.3)
+	_gold_tween.tween_callback(func(): gold_label.remove_theme_color_override("font_color"))

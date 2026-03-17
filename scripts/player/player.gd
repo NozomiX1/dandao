@@ -9,6 +9,10 @@ const ACTION_COLORS := {
 	"harvest": Color(1.0, 0.9, 0.3),
 }
 const FAIL_COLOR := Color(1.0, 0.4, 0.4)
+const HIGHLIGHT_VALID := Color(1, 1, 1, 0.35)
+const HIGHLIGHT_ACTION := Color(0.4, 1.0, 0.4, 0.4)
+const HIGHLIGHT_INVALID := Color(1.0, 0.3, 0.3, 0.25)
+const HIGHLIGHT_NEUTRAL := Color(1, 1, 1, 0.15)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var raycast: RayCast2D = $InteractionRaycast
@@ -59,6 +63,32 @@ func get_faced_tile() -> Vector2i:
 func _update_tile_highlight() -> void:
 	var tile := get_faced_tile()
 	tile_highlight.global_position = Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE + TILE_SIZE / 2)
+	tile_highlight.modulate = _get_highlight_color(tile)
+
+func _get_highlight_color(tile: Vector2i) -> Color:
+	var item_id := Hotbar.get_selected_item()
+	var state := FarmManager.get_tile_state(tile)
+	match item_id:
+		"hoe":
+			if FarmManager.is_farmable(tile) and state == FarmManager.TileState.NONE:
+				return HIGHLIGHT_ACTION
+			return HIGHLIGHT_INVALID
+		"watering_can":
+			if (state == FarmManager.TileState.PLANTED or state == FarmManager.TileState.MATURE):
+				var tile_data := FarmManager.get_tile(tile)
+				if not tile_data.get("watered_today", false):
+					return HIGHLIGHT_ACTION
+			return HIGHLIGHT_INVALID
+		"":
+			if state == FarmManager.TileState.MATURE:
+				return HIGHLIGHT_ACTION
+			return HIGHLIGHT_NEUTRAL
+		_:
+			if ItemDB.is_seed(item_id):
+				if state == FarmManager.TileState.TILLED:
+					return HIGHLIGHT_ACTION
+				return HIGHLIGHT_INVALID
+			return HIGHLIGHT_NEUTRAL
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
