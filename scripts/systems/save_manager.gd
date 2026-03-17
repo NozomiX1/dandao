@@ -7,6 +7,7 @@ func save_game() -> void:
 		"time": TimeManager.get_save_data(),
 		"scene": GameManager.current_scene_path,
 		"player": _get_player_data(),
+		"inventory": Inventory.get_save_data(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data, "\t"))
