@@ -40,5 +40,6 @@
     "grow_days": 4,
     "seed_cost": 25,
     "base_sale": 60
-  }
+  },
+  "jinfeng": { "name": "金锋叶", "element": "metal", "grow_days": 3, "seed_cost": 25, "base_sale": 50 }
 }

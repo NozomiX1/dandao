@@ -1,0 +1,42 @@
+{
+  "peiyuan": {
+    "name": "培元丹",
+    "materials": ["qingzhi", "houtu"],
+    "element_relation": "clash",
+    "base_sale": 120,
+    "fire_targets": [0.4, 0.7],
+    "effect": ""
+  },
+  "cuihuo": {
+    "name": "淬火丹",
+    "materials": ["chiyan", "jinfeng"],
+    "element_relation": "clash",
+    "base_sale": 130,
+    "fire_targets": [0.5, 0.8],
+    "effect": ""
+  },
+  "shengxi": {
+    "name": "生息丹",
+    "materials": ["qingzhi", "chiyan"],
+    "element_relation": "synergy",
+    "base_sale": 150,
+    "fire_targets": [0.3, 0.6],
+    "effect": ""
+  },
+  "runze": {
+    "name": "润泽丹",
+    "materials": ["yuehua", "qingzhi"],
+    "element_relation": "synergy",
+    "base_sale": 140,
+    "fire_targets": [0.35, 0.65],
+    "effect": ""
+  },
+  "gutu": {
+    "name": "固土丹",
+    "materials": ["houtu", "jinfeng"],
+    "element_relation": "synergy",
+    "base_sale": 160,
+    "fire_targets": [0.45, 0.75],
+    "effect": ""
+  }
+}
