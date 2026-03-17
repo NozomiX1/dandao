@@ -45,4 +45,23 @@ func get_item_display_name(item_id: String) -> String:
 		return "锄头"
 	if item_id == "watering_can":
 		return "浇水壶"
+	if is_elixir(item_id):
+		return get_elixir_display_name(item_id)
 	return item_id
+
+func is_elixir(item_id: String) -> bool:
+	return item_id.begins_with("elixir:")
+
+func get_elixir_display_name(item_id: String) -> String:
+	var parts: PackedStringArray = item_id.split(":")
+	if parts.size() < 3:
+		return item_id
+	var recipe_id: String = parts[1]
+	var quality := int(parts[2])
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	return "%s(%s)" % [recipe.get("name", recipe_id), get_quality_name(quality)]
+
+func get_elixir_sale_price(recipe_id: String, quality: int) -> int:
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var base: int = recipe.get("base_sale", 0)
+	return int(base * QUALITY_MULTIPLIERS[clampi(quality, 0, 3)])

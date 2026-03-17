@@ -29,6 +29,10 @@ func add_herb(herb_id: String, quality: int, count: int = 1) -> void:
 	var key := herb_id + ":" + str(quality)
 	add_item(key, count)
 
+func add_elixir(recipe_id: String, quality: int, count: int = 1) -> void:
+	var key := "elixir:" + recipe_id + ":" + str(quality)
+	add_item(key, count)
+
 func add_gold(amount: int) -> void:
 	gold += amount
 	gold_changed.emit(gold)
