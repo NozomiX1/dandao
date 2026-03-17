@@ -59,5 +59,5 @@ func get_save_data() -> Dictionary:
 func load_save_data(data: Dictionary) -> void:
 	var saved_slots: Array = data.get("slots", [])
 	for i in range(mini(saved_slots.size(), SLOT_COUNT)):
-		slots[i] = saved_slots[i]
+		slots[i] = str(saved_slots[i])
 	selected = data.get("selected", 0)
