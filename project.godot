@@ -17,6 +17,11 @@ config/icon="res://icon.svg"
 [autoload]
 
 MCPGameBridge="res://addons/godot_mcp/game_bridge/mcp_game_bridge.gd"
+GameManager="*res://scripts/systems/game_manager.gd"
+TimeManager="*res://scripts/systems/time_manager.gd"
+SaveManager="*res://scripts/systems/save_manager.gd"
+Inventory="*res://scripts/systems/inventory.gd"
+EventBus="*res://scripts/systems/event_bus.gd"
 
 [display]
 
