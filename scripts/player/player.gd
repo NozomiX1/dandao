@@ -8,6 +8,7 @@ const ACTION_COLORS := {
 	"plant": Color(0.5, 0.9, 0.4),
 	"harvest": Color(1.0, 0.9, 0.3),
 }
+const FAIL_COLOR := Color(1.0, 0.4, 0.4)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var raycast: RayCast2D = $InteractionRaycast
@@ -83,10 +84,14 @@ func _use_hotbar_item() -> void:
 			if FarmManager.till(tile):
 				EventBus.action_performed.emit("till", tile)
 				EventBus.show_floating_text.emit("耕地", tile_world, ACTION_COLORS["till"])
+			else:
+				_show_till_fail(tile, tile_world)
 		"watering_can":
 			if FarmManager.water(tile):
 				EventBus.action_performed.emit("water", tile)
 				EventBus.show_floating_text.emit("浇水", tile_world, ACTION_COLORS["water"])
+			else:
+				_show_water_fail(tile, tile_world)
 		_:
 			if ItemDB.is_seed(item_id):
 				var herb_id := ItemDB.get_herb_id_from_seed(item_id)
@@ -94,6 +99,8 @@ func _use_hotbar_item() -> void:
 					EventBus.action_performed.emit("plant", tile)
 					var herb := ItemDB.get_herb(herb_id)
 					EventBus.show_floating_text.emit("播种 " + herb.get("name", ""), tile_world, ACTION_COLORS["plant"])
+				else:
+					_show_plant_fail(tile, tile_world, item_id)
 			elif item_id == "":
 				var result := FarmManager.harvest(tile)
 				if not result.is_empty():
@@ -107,3 +114,31 @@ func _use_hotbar_item() -> void:
 					var collider := raycast.get_collider()
 					if collider.has_method("interact"):
 						collider.interact()
+
+func _show_till_fail(tile: Vector2i, tile_world: Vector2) -> void:
+	if not FarmManager.is_farmable(tile):
+		EventBus.show_floating_text.emit("不能耕这里", tile_world, FAIL_COLOR)
+	else:
+		var state := FarmManager.get_tile_state(tile)
+		if state == FarmManager.TileState.TILLED:
+			EventBus.show_floating_text.emit("已经耕过了", tile_world, FAIL_COLOR)
+		elif state == FarmManager.TileState.PLANTED or state == FarmManager.TileState.MATURE:
+			EventBus.show_floating_text.emit("已有作物", tile_world, FAIL_COLOR)
+
+func _show_water_fail(tile: Vector2i, tile_world: Vector2) -> void:
+	var state := FarmManager.get_tile_state(tile)
+	if state == FarmManager.TileState.NONE or state == FarmManager.TileState.TILLED:
+		EventBus.show_floating_text.emit("没有作物", tile_world, FAIL_COLOR)
+	else:
+		var tile_data := FarmManager.get_tile(tile)
+		if tile_data.get("watered_today", false):
+			EventBus.show_floating_text.emit("今天浇过了", tile_world, FAIL_COLOR)
+
+func _show_plant_fail(tile: Vector2i, tile_world: Vector2, item_id: String) -> void:
+	var state := FarmManager.get_tile_state(tile)
+	if state != FarmManager.TileState.TILLED:
+		EventBus.show_floating_text.emit("需要先耕地", tile_world, FAIL_COLOR)
+	else:
+		var seed_id := ItemDB.get_seed_id(ItemDB.get_herb_id_from_seed(item_id))
+		if not Inventory.has_item(seed_id):
+			EventBus.show_floating_text.emit("种子不足", tile_world, FAIL_COLOR)

@@ -1,7 +1,10 @@
 extends CanvasLayer
 
 const SLOT_SIZE: int = 20
-const SLOT_GAP: int = 2
+const COLOR_NORMAL := Color(0.15, 0.15, 0.2, 0.8)
+const COLOR_SELECTED := Color(0.3, 0.3, 0.1, 0.9)
+const BORDER_NORMAL := Color(0.4, 0.4, 0.5, 0.6)
+const BORDER_SELECTED := Color(1.0, 0.9, 0.3, 1.0)
 
 @onready var container: HBoxContainer = $MarginContainer/HBoxContainer
 
@@ -11,17 +14,45 @@ func _ready() -> void:
 	Hotbar.slot_changed.connect(_on_slot_changed)
 	Inventory.inventory_changed.connect(_refresh_all)
 
+func _make_style(bg_color: Color, border_color: Color) -> StyleBoxFlat:
+	var style := StyleBoxFlat.new()
+	style.bg_color = bg_color
+	style.border_width_left = 1
+	style.border_width_right = 1
+	style.border_width_top = 1
+	style.border_width_bottom = 1
+	style.border_color = border_color
+	style.content_margin_left = 1
+	style.content_margin_right = 1
+	style.content_margin_top = 1
+	style.content_margin_bottom = 1
+	return style
+
 func _build_slots() -> void:
 	for i in range(Hotbar.SLOT_COUNT):
 		var slot := PanelContainer.new()
 		slot.custom_minimum_size = Vector2(SLOT_SIZE, SLOT_SIZE)
 		slot.name = "Slot%d" % i
+		slot.add_theme_stylebox_override("panel", _make_style(COLOR_NORMAL, BORDER_NORMAL))
+
+		# Label
 		var label := Label.new()
 		label.name = "Label"
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		label.add_theme_font_size_override("font_size", 8)
 		slot.add_child(label)
+
+		# Key number hint (top-left corner)
+		var key_label := Label.new()
+		key_label.name = "KeyHint"
+		key_label.text = str(i + 1)
+		key_label.add_theme_font_size_override("font_size", 5)
+		key_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6, 0.5))
+		key_label.position = Vector2(1, -1)
+		key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		slot.add_child(key_label)
+
 		container.add_child(slot)
 	_refresh_all()
 
@@ -49,10 +80,11 @@ func _update_slot(index: int) -> void:
 func _update_selection() -> void:
 	for i in range(Hotbar.SLOT_COUNT):
 		var slot := container.get_child(i) as PanelContainer
-		if i == Hotbar.selected:
-			slot.modulate = Color(1.0, 1.0, 0.5)
+		var selected := (i == Hotbar.selected)
+		if selected:
+			slot.add_theme_stylebox_override("panel", _make_style(COLOR_SELECTED, BORDER_SELECTED))
 		else:
-			slot.modulate = Color(1.0, 1.0, 1.0)
+			slot.add_theme_stylebox_override("panel", _make_style(COLOR_NORMAL, BORDER_NORMAL))
 
 func _on_selection_changed(_index: int) -> void:
 	_update_selection()
