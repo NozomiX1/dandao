@@ -13,6 +13,8 @@
 [ext_resource type="Script" path="res://scripts/maps/exit_zone.gd" id="11_exit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/market.tscn" id="12_market"]
 [ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="13_summary"]
+[ext_resource type="PackedScene" path="res://scenes/ui/alchemy.tscn" id="14_alchemy"]
+[ext_resource type="PackedScene" path="res://scenes/ui/herb_shop.tscn" id="15_herbshop"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -31,6 +33,11 @@ size = Vector2(320, 16)
 
 [node name="Homestead" type="Node2D"]
 
+[node name="Background" type="ColorRect" parent="."]
+position = Vector2(-80, -40)
+size = Vector2(640, 400)
+color = Color(0.25, 0.3, 0.2, 1.0)
+
 [node name="Ground" type="TileMapLayer" parent="."]
 tile_set = ExtResource("3_tileset")
 
@@ -48,6 +55,7 @@ collision_layer = 0
 collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "药田"
+zone_color = Color(0.2, 0.55, 0.2, 0.45)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/HerbGarden"]
 shape = SubResource("RectangleShape2D_herb")
@@ -58,6 +66,7 @@ collision_layer = 0
 collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "丹房"
+zone_color = Color(0.6, 0.3, 0.1, 0.45)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/AlchemyRoom"]
 shape = SubResource("RectangleShape2D_alchemy")
@@ -68,6 +77,7 @@ collision_layer = 0
 collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "药铺"
+zone_color = Color(0.5, 0.4, 0.6, 0.45)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Shop"]
 shape = SubResource("RectangleShape2D_shop")
@@ -78,6 +88,7 @@ collision_layer = 0
 collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "卧房"
+zone_color = Color(0.3, 0.3, 0.6, 0.45)
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Bedroom"]
 shape = SubResource("RectangleShape2D_bedroom")
@@ -114,3 +125,7 @@ script = ExtResource("4_daynight")
 [node name="Market" parent="." instance=ExtResource("12_market")]
 
 [node name="DaySummary" parent="." instance=ExtResource("13_summary")]
+
+[node name="Alchemy" parent="." instance=ExtResource("14_alchemy")]
+
+[node name="HerbShop" parent="." instance=ExtResource("15_herbshop")]
