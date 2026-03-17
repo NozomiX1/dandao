@@ -13,6 +13,8 @@ var _sprites: Dictionary = {}
 
 func _ready() -> void:
 	FarmManager.tile_updated.connect(_on_tile_updated)
+	for pos in FarmManager.tiles:
+		_on_tile_updated(pos, FarmManager.tiles[pos])
 
 func _on_tile_updated(pos: Vector2i, data: Dictionary) -> void:
 	var state: int = data.get("state", 0)
