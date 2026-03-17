@@ -52,8 +52,8 @@ func _refresh_list() -> void:
 	else:
 		for item_id in Inventory.get_all_items():
 			if ":" in item_id:
-				var parts := item_id.split(":")
-				var herb_id := parts[0]
+				var parts: PackedStringArray = item_id.split(":")
+				var herb_id: String = parts[0]
 				var quality := int(parts[1])
 				var count: int = Inventory.get_count(item_id)
 				var price := ItemDB.get_sale_price(herb_id, quality)
