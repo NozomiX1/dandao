@@ -1,0 +1,181 @@
+extends CanvasLayer
+
+@onready var panel: PanelContainer = $Panel
+@onready var slot_a_btn: Button = $Panel/MarginContainer/VBoxContainer/MaterialRow/SlotA
+@onready var slot_b_btn: Button = $Panel/MarginContainer/VBoxContainer/MaterialRow/SlotB
+@onready var brew_btn: Button = $Panel/MarginContainer/VBoxContainer/BrewBtn
+@onready var result_label: Label = $Panel/MarginContainer/VBoxContainer/ResultLabel
+@onready var recipe_list: VBoxContainer = $Panel/MarginContainer/VBoxContainer/ScrollContainer/RecipeList
+@onready var close_btn: Button = $Panel/MarginContainer/VBoxContainer/CloseBtn
+@onready var fire_minigame: CanvasLayer = $FireMinigame
+
+var _slot_a: String = ""
+var _slot_b: String = ""
+var _quality_a: int = 0
+var _quality_b: int = 0
+var _selecting_slot: String = ""
+
+func _ready() -> void:
+	panel.visible = false
+	process_mode = Node.PROCESS_MODE_ALWAYS
+	EventBus.alchemy_requested.connect(_open)
+	slot_a_btn.pressed.connect(func(): _show_herb_picker("a"))
+	slot_b_btn.pressed.connect(func(): _show_herb_picker("b"))
+	brew_btn.pressed.connect(_start_brew)
+	close_btn.pressed.connect(_close)
+	fire_minigame.minigame_finished.connect(_on_fire_finished)
+
+func _open() -> void:
+	TimeManager.paused = true
+	get_tree().paused = true
+	_slot_a = ""
+	_slot_b = ""
+	_quality_a = 0
+	_quality_b = 0
+	result_label.text = ""
+	_update_slots()
+	_update_recipe_book()
+	panel.visible = true
+
+func _close() -> void:
+	panel.visible = false
+	get_tree().paused = false
+	TimeManager.paused = false
+
+func _update_slots() -> void:
+	if _slot_a == "":
+		slot_a_btn.text = "[药草1]"
+	else:
+		var herb := ItemDB.get_herb(_slot_a)
+		slot_a_btn.text = "%s(%s)" % [herb.get("name", ""), ItemDB.get_quality_name(_quality_a)]
+	if _slot_b == "":
+		slot_b_btn.text = "[药草2]"
+	else:
+		var herb := ItemDB.get_herb(_slot_b)
+		slot_b_btn.text = "%s(%s)" % [herb.get("name", ""), ItemDB.get_quality_name(_quality_b)]
+	brew_btn.disabled = (_slot_a == "" or _slot_b == "")
+
+func _show_herb_picker(slot: String) -> void:
+	_selecting_slot = slot
+	for child in recipe_list.get_children():
+		child.queue_free()
+	for item_id in Inventory.get_all_items():
+		if ":" in item_id and not item_id.begins_with("elixir:"):
+			var parts: PackedStringArray = item_id.split(":")
+			var herb_id: String = parts[0]
+			var quality := int(parts[1])
+			var count: int = Inventory.get_count(item_id)
+			var herb := ItemDB.get_herb(herb_id)
+			var btn := Button.new()
+			btn.text = "%s(%s) x%d" % [herb.get("name", ""), ItemDB.get_quality_name(quality), count]
+			btn.add_theme_font_size_override("font_size", 6)
+			btn.pressed.connect(func(): _pick_herb(herb_id, quality))
+			recipe_list.add_child(btn)
+
+func _pick_herb(herb_id: String, quality: int) -> void:
+	if _selecting_slot == "a":
+		_slot_a = herb_id
+		_quality_a = quality
+	else:
+		_slot_b = herb_id
+		_quality_b = quality
+	_selecting_slot = ""
+	_update_slots()
+	_update_recipe_book()
+
+func _start_brew() -> void:
+	var key_a := _slot_a + ":" + str(_quality_a)
+	var key_b := _slot_b + ":" + str(_quality_b)
+	if key_a == key_b:
+		if not Inventory.has_item(key_a, 2):
+			result_label.text = "材料不足！"
+			return
+	else:
+		if not Inventory.has_item(key_a) or not Inventory.has_item(key_b):
+			result_label.text = "材料不足！"
+			return
+
+	var recipe_id := AlchemyManager.find_recipe(_slot_a, _slot_b)
+	if recipe_id == "":
+		Inventory.remove_item(key_a)
+		Inventory.remove_item(key_b)
+		result_label.text = "炼丹失败…配方不对"
+		_slot_a = ""
+		_slot_b = ""
+		_update_slots()
+		return
+
+	Inventory.remove_item(key_a)
+	Inventory.remove_item(key_b)
+
+	var targets := AlchemyManager.get_fire_targets(recipe_id)
+	fire_minigame.start(targets)
+
+func _on_fire_finished(fire_modifier: int) -> void:
+	var recipe_id := AlchemyManager.find_recipe(_slot_a, _slot_b)
+	var quality := AlchemyManager.calculate_quality(recipe_id, _quality_a, _quality_b, fire_modifier)
+	Inventory.add_elixir(recipe_id, quality)
+	var is_new := AlchemyManager.discover(recipe_id)
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var quality_name := ItemDB.get_quality_name(quality)
+	if is_new:
+		result_label.text = "新丹方！%s(%s)" % [recipe.get("name", ""), quality_name]
+	else:
+		result_label.text = "炼成 %s(%s)" % [recipe.get("name", ""), quality_name]
+	_slot_a = ""
+	_slot_b = ""
+	_update_slots()
+	_update_recipe_book()
+
+func _update_recipe_book() -> void:
+	if _selecting_slot != "":
+		return
+	for child in recipe_list.get_children():
+		child.queue_free()
+	var title := Label.new()
+	title.text = "— 丹方册 —"
+	title.add_theme_font_size_override("font_size", 7)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	recipe_list.add_child(title)
+	for recipe_id in AlchemyManager.recipes:
+		if AlchemyManager.is_discovered(recipe_id):
+			var recipe := AlchemyManager.get_recipe(recipe_id)
+			var mats: Array = recipe["materials"]
+			var herb_a := ItemDB.get_herb(mats[0])
+			var herb_b := ItemDB.get_herb(mats[1])
+			var btn := Button.new()
+			btn.text = "%s = %s + %s" % [recipe.get("name", ""), herb_a.get("name", ""), herb_b.get("name", "")]
+			btn.add_theme_font_size_override("font_size", 6)
+			var rid := recipe_id
+			btn.pressed.connect(func(): _auto_fill_recipe(rid))
+			recipe_list.add_child(btn)
+		else:
+			var label := Label.new()
+			label.text = "???"
+			label.add_theme_font_size_override("font_size", 6)
+			recipe_list.add_child(label)
+
+func _auto_fill_recipe(recipe_id: String) -> void:
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var mats: Array = recipe["materials"]
+	_slot_a = ""
+	_slot_b = ""
+	for item_id in Inventory.get_all_items():
+		if ":" in item_id and not item_id.begins_with("elixir:"):
+			var parts: PackedStringArray = item_id.split(":")
+			var herb_id: String = parts[0]
+			var quality := int(parts[1])
+			if herb_id == mats[0] and _slot_a == "":
+				_slot_a = herb_id
+				_quality_a = quality
+			elif herb_id == mats[1] and _slot_b == "":
+				_slot_b = herb_id
+				_quality_b = quality
+	_update_slots()
+
+func _unhandled_input(event: InputEvent) -> void:
+	if not panel.visible:
+		return
+	if event.is_action_pressed("pause"):
+		_close()
+		get_viewport().set_input_as_handled()
