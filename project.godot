@@ -23,6 +23,7 @@ TimeManager="*res://scripts/systems/time_manager.gd"
 SaveManager="*res://scripts/systems/save_manager.gd"
 Inventory="*res://scripts/systems/inventory.gd"
 EventBus="*res://scripts/systems/event_bus.gd"
+ItemDB="*res://scripts/systems/item_db.gd"
 
 [display]
 

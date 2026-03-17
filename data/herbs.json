@@ -1,0 +1,44 @@
+{
+  "qingzhi": {
+    "name": "青芝草",
+    "element": "wood",
+    "grow_days": 2,
+    "seed_cost": 10,
+    "base_sale": 25
+  },
+  "chiyan": {
+    "name": "赤焰花",
+    "element": "fire",
+    "grow_days": 3,
+    "seed_cost": 20,
+    "base_sale": 45
+  },
+  "lingzhi": {
+    "name": "灵芝",
+    "element": "wood",
+    "grow_days": 5,
+    "seed_cost": 50,
+    "base_sale": 120
+  },
+  "yangyan": {
+    "name": "阳炎菇",
+    "element": "fire",
+    "grow_days": 2,
+    "seed_cost": 15,
+    "base_sale": 30
+  },
+  "yuehua": {
+    "name": "月华草",
+    "element": "water",
+    "grow_days": 3,
+    "seed_cost": 20,
+    "base_sale": 40
+  },
+  "houtu": {
+    "name": "厚土根",
+    "element": "earth",
+    "grow_days": 4,
+    "seed_cost": 25,
+    "base_sale": 60
+  }
+}

@@ -1,0 +1,48 @@
+extends Node
+
+var herbs: Dictionary = {}
+
+const QUALITY_NAMES := ["凡品", "良品", "上品", "极品"]
+const QUALITY_MULTIPLIERS := [0.5, 0.75, 1.0, 1.5]
+
+func _ready() -> void:
+	_load_herbs()
+
+func _load_herbs() -> void:
+	var file := FileAccess.open("res://data/herbs.json", FileAccess.READ)
+	herbs = JSON.parse_string(file.get_as_text())
+
+func get_herb(herb_id: String) -> Dictionary:
+	return herbs.get(herb_id, {})
+
+func get_seed_id(herb_id: String) -> String:
+	return "seed_" + herb_id
+
+func get_herb_id_from_seed(seed_id: String) -> String:
+	return seed_id.trim_prefix("seed_")
+
+func is_seed(item_id: String) -> bool:
+	return item_id.begins_with("seed_")
+
+func get_quality_index(missed_days: int) -> int:
+	return clampi(3 - missed_days, 0, 3)
+
+func get_quality_name(quality: int) -> String:
+	return QUALITY_NAMES[clampi(quality, 0, 3)]
+
+func get_sale_price(herb_id: String, quality: int) -> int:
+	var herb := get_herb(herb_id)
+	var base: int = herb.get("base_sale", 0)
+	return int(base * QUALITY_MULTIPLIERS[clampi(quality, 0, 3)])
+
+func get_item_display_name(item_id: String) -> String:
+	if is_seed(item_id):
+		var herb := get_herb(get_herb_id_from_seed(item_id))
+		return herb.get("name", item_id) + "种子"
+	if herbs.has(item_id):
+		return herbs[item_id].get("name", item_id)
+	if item_id == "hoe":
+		return "锄头"
+	if item_id == "watering_can":
+		return "浇水壶"
+	return item_id
