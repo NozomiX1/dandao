@@ -10,6 +10,7 @@ func save_game() -> void:
 		"inventory": Inventory.get_save_data(),
 		"farm": FarmManager.get_save_data(),
 		"hotbar": Hotbar.get_save_data(),
+		"alchemy": AlchemyManager.get_save_data(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data, "\t"))

@@ -11,6 +11,7 @@ func _ready() -> void:
 		Inventory.load_save_data(data.get("inventory", {}))
 		FarmManager.load_save_data(data.get("farm", {}))
 		Hotbar.load_save_data(data.get("hotbar", {}))
+		AlchemyManager.load_save_data(data.get("alchemy", {}))
 
 func change_scene(path: String) -> void:
 	current_scene_path = path
