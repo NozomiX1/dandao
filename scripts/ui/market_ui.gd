@@ -70,16 +70,16 @@ func _create_row(item_name: String, price_text: String, on_press: Callable) -> H
 	var row := HBoxContainer.new()
 	var name_label := Label.new()
 	name_label.text = item_name
-	name_label.add_theme_font_size_override("font_size", 7)
+	name_label.add_theme_font_size_override("font_size", 9)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var price_label := Label.new()
 	price_label.text = price_text
-	price_label.add_theme_font_size_override("font_size", 7)
+	price_label.add_theme_font_size_override("font_size", 9)
 	row.add_child(price_label)
 	var btn := Button.new()
 	btn.text = "购买" if _mode == "buy" else "出售"
-	btn.add_theme_font_size_override("font_size", 6)
+	btn.add_theme_font_size_override("font_size", 8)
 	btn.pressed.connect(on_press)
 	row.add_child(btn)
 	return row
@@ -90,11 +90,18 @@ func _buy_seed(herb_id: String, cost: int) -> void:
 		Inventory.add_item(seed_id)
 		Hotbar.add_to_hotbar(seed_id)
 		_refresh_list()
+		var herb := ItemDB.get_herb(herb_id)
+		var player := get_tree().get_first_node_in_group("player")
+		if player:
+			EventBus.show_floating_text.emit("-%d灵石" % cost, player.position - Vector2(0, 16), Color(1, 0.5, 0.5))
 
 func _sell_herb(item_id: String, price: int) -> void:
 	if Inventory.remove_item(item_id):
 		Inventory.add_gold(price)
 		_refresh_list()
+		var player := get_tree().get_first_node_in_group("player")
+		if player:
+			EventBus.show_floating_text.emit("+%d灵石" % price, player.position - Vector2(0, 16), Color(0.5, 1, 0.5))
 
 func _update_gold() -> void:
 	gold_label.text = "灵石: %d" % Inventory.gold

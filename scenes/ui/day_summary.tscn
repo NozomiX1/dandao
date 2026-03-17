@@ -36,10 +36,10 @@ theme_override_constants/separation = 4
 layout_mode = 2
 size_flags_vertical = 3
 bbcode_enabled = true
-theme_override_font_sizes/normal_font_size = 7
+theme_override_font_sizes/normal_font_size = 9
 fit_content = true
 
 [node name="ContinueBtn" type="Button" parent="Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 9
 text = "进入下一天"

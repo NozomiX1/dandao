@@ -20,12 +20,12 @@ layout_mode = 2
 
 [node name="TimeLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "第1天 06:00"
 
 [node name="GoldLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 10
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "灵石:100"
 horizontal_alignment = 2

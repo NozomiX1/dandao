@@ -15,6 +15,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="13_summary"]
 [ext_resource type="PackedScene" path="res://scenes/ui/alchemy.tscn" id="14_alchemy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/herb_shop.tscn" id="15_herbshop"]
+[ext_resource type="Script" path="res://scripts/ui/floating_text.gd" id="16_floattext"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -129,3 +130,6 @@ script = ExtResource("4_daynight")
 [node name="Alchemy" parent="." instance=ExtResource("14_alchemy")]
 
 [node name="HerbShop" parent="." instance=ExtResource("15_herbshop")]
+
+[node name="FloatingText" type="Node2D" parent="."]
+script = ExtResource("16_floattext")

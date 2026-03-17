@@ -2,6 +2,12 @@ extends CharacterBody2D
 
 const SPEED: float = 80.0
 const TILE_SIZE: int = 16
+const ACTION_COLORS := {
+	"till": Color(0.8, 0.6, 0.3),
+	"water": Color(0.4, 0.7, 1.0),
+	"plant": Color(0.5, 0.9, 0.4),
+	"harvest": Color(1.0, 0.9, 0.3),
+}
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var raycast: RayCast2D = $InteractionRaycast
@@ -71,22 +77,30 @@ func _use_hotbar_item() -> void:
 				EventBus.herb_shop_requested.emit()
 				return
 
+	var tile_world := Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE)
 	match item_id:
 		"hoe":
 			if FarmManager.till(tile):
 				EventBus.action_performed.emit("till", tile)
+				EventBus.show_floating_text.emit("耕地", tile_world, ACTION_COLORS["till"])
 		"watering_can":
 			if FarmManager.water(tile):
 				EventBus.action_performed.emit("water", tile)
+				EventBus.show_floating_text.emit("浇水", tile_world, ACTION_COLORS["water"])
 		_:
 			if ItemDB.is_seed(item_id):
 				var herb_id := ItemDB.get_herb_id_from_seed(item_id)
 				if FarmManager.plant(tile, herb_id):
 					EventBus.action_performed.emit("plant", tile)
+					var herb := ItemDB.get_herb(herb_id)
+					EventBus.show_floating_text.emit("播种 " + herb.get("name", ""), tile_world, ACTION_COLORS["plant"])
 			elif item_id == "":
 				var result := FarmManager.harvest(tile)
 				if not result.is_empty():
 					EventBus.action_performed.emit("harvest", tile)
+					var herb := ItemDB.get_herb(result.get("herb_id", ""))
+					var qname := ItemDB.get_quality_name(result.get("quality", 0))
+					EventBus.show_floating_text.emit("收获 %s(%s)" % [herb.get("name", ""), qname], tile_world, ACTION_COLORS["harvest"])
 			else:
 				raycast.force_raycast_update()
 				if raycast.is_colliding():

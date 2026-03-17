@@ -37,13 +37,13 @@ layout_mode = 2
 
 [node name="TitleLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/TopBar"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "药铺"
 
 [node name="GoldLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer/TopBar"]
 layout_mode = 2
 size_flags_horizontal = 10
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 9
 text = "灵石: 100"
 
 [node name="HSeparator" type="HSeparator" parent="Panel/MarginContainer/VBoxContainer"]
@@ -61,5 +61,5 @@ theme_override_constants/separation = 2
 
 [node name="CloseBtn" type="Button" parent="Panel/MarginContainer/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 7
+theme_override_font_sizes/font_size = 9
 text = "关闭"

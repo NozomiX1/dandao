@@ -26,17 +26,17 @@ theme_override_constants/separation = 4
 
 [node name="ContinueBtn" type="Button" parent="Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "继续"
 
 [node name="SaveBtn" type="Button" parent="Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "保存"
 
 [node name="QuitBtn" type="Button" parent="Panel/VBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 8
+theme_override_font_sizes/font_size = 10
 text = "退出"
 
 [connection signal="pressed" from="Panel/VBoxContainer/ContinueBtn" to="." method="_on_continue_pressed"]

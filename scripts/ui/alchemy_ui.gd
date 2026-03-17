@@ -68,7 +68,7 @@ func _show_herb_picker(slot: String) -> void:
 			var herb := ItemDB.get_herb(herb_id)
 			var btn := Button.new()
 			btn.text = "%s(%s) x%d" % [herb.get("name", ""), ItemDB.get_quality_name(quality), count]
-			btn.add_theme_font_size_override("font_size", 6)
+			btn.add_theme_font_size_override("font_size", 8)
 			btn.pressed.connect(func(): _pick_herb(herb_id, quality))
 			recipe_list.add_child(btn)
 
@@ -122,6 +122,9 @@ func _on_fire_finished(fire_modifier: int) -> void:
 		result_label.text = "新丹方！%s(%s)" % [recipe.get("name", ""), quality_name]
 	else:
 		result_label.text = "炼成 %s(%s)" % [recipe.get("name", ""), quality_name]
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		EventBus.show_floating_text.emit("炼成 %s" % recipe.get("name", ""), player.position - Vector2(0, 16), Color(0.9, 0.6, 1.0))
 	_slot_a = ""
 	_slot_b = ""
 	_update_slots()
@@ -134,7 +137,7 @@ func _update_recipe_book() -> void:
 		child.queue_free()
 	var title := Label.new()
 	title.text = "— 丹方册 —"
-	title.add_theme_font_size_override("font_size", 7)
+	title.add_theme_font_size_override("font_size", 9)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	recipe_list.add_child(title)
 	for recipe_id in AlchemyManager.recipes:
@@ -145,14 +148,14 @@ func _update_recipe_book() -> void:
 			var herb_b := ItemDB.get_herb(mats[1])
 			var btn := Button.new()
 			btn.text = "%s = %s + %s" % [recipe.get("name", ""), herb_a.get("name", ""), herb_b.get("name", "")]
-			btn.add_theme_font_size_override("font_size", 6)
+			btn.add_theme_font_size_override("font_size", 8)
 			var rid: String = recipe_id
 			btn.pressed.connect(func(): _auto_fill_recipe(rid))
 			recipe_list.add_child(btn)
 		else:
 			var label := Label.new()
 			label.text = "???"
-			label.add_theme_font_size_override("font_size", 6)
+			label.add_theme_font_size_override("font_size", 8)
 			recipe_list.add_child(label)
 
 func _auto_fill_recipe(recipe_id: String) -> void:

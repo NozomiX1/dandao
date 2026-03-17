@@ -1,6 +1,6 @@
 extends CanvasLayer
 
-const SLOT_SIZE: int = 18
+const SLOT_SIZE: int = 20
 const SLOT_GAP: int = 2
 
 @onready var container: HBoxContainer = $MarginContainer/HBoxContainer
@@ -20,7 +20,7 @@ func _build_slots() -> void:
 		label.name = "Label"
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 6)
+		label.add_theme_font_size_override("font_size", 8)
 		slot.add_child(label)
 		container.add_child(slot)
 	_refresh_all()
