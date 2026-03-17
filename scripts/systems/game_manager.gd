@@ -4,6 +4,11 @@ signal scene_changed(scene_name: String)
 
 var current_scene_path: String = ""
 
+func _ready() -> void:
+	if SaveManager.has_save():
+		var data := SaveManager.load_game()
+		TimeManager.load_save_data(data.get("time", {}))
+
 func change_scene(path: String) -> void:
 	current_scene_path = path
 	get_tree().change_scene_to_file(path)

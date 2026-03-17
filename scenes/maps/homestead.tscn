@@ -7,6 +7,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/zone_label.tscn" id="6_zonelabel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="7_dialog"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="8_pause"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -85,3 +86,5 @@ script = ExtResource("4_daynight")
 [node name="ZoneLabel" parent="." instance=ExtResource("6_zonelabel")]
 
 [node name="DialogBox" parent="." instance=ExtResource("7_dialog")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]

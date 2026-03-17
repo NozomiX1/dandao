@@ -11,6 +11,10 @@ var facing: Vector2 = Vector2.DOWN
 
 func _ready() -> void:
 	add_to_group("player")
+	var save_data := SaveManager.load_game()
+	var player_data: Dictionary = save_data.get("player", {})
+	if player_data.has("x"):
+		position = Vector2(player_data["x"], player_data["y"])
 
 func _physics_process(_delta: float) -> void:
 	var input := Vector2.ZERO
