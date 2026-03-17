@@ -1,0 +1,74 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/fire_minigame.gd" id="1_fire"]
+
+[node name="FireMinigame" type="CanvasLayer"]
+layer = 25
+process_mode = 3
+script = ExtResource("1_fire")
+
+[node name="Panel" type="PanelContainer" parent="."]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -65.0
+offset_right = 40.0
+offset_bottom = 65.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="Panel"]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="VBoxContainer" type="VBoxContainer" parent="Panel/MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 3
+
+[node name="StageLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 7
+text = "文火"
+horizontal_alignment = 1
+
+[node name="BarArea" type="Control" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+custom_minimum_size = Vector2(60, 100)
+
+[node name="BarBG" type="ColorRect" parent="Panel/MarginContainer/VBoxContainer/BarArea"]
+position = Vector2(24, 0)
+size = Vector2(12, 100)
+color = Color(0.2, 0.2, 0.2, 1)
+
+[node name="GreenZone" type="ColorRect" parent="Panel/MarginContainer/VBoxContainer/BarArea"]
+position = Vector2(24, 35)
+size = Vector2(12, 15)
+color = Color(0.2, 0.8, 0.2, 0.7)
+
+[node name="YellowTop" type="ColorRect" parent="Panel/MarginContainer/VBoxContainer/BarArea"]
+position = Vector2(24, 25)
+size = Vector2(12, 10)
+color = Color(0.9, 0.8, 0.2, 0.5)
+
+[node name="YellowBot" type="ColorRect" parent="Panel/MarginContainer/VBoxContainer/BarArea"]
+position = Vector2(24, 50)
+size = Vector2(12, 10)
+color = Color(0.9, 0.8, 0.2, 0.5)
+
+[node name="Flame" type="ColorRect" parent="Panel/MarginContainer/VBoxContainer/BarArea"]
+position = Vector2(22, 98)
+size = Vector2(16, 3)
+color = Color(1, 0.4, 0.1, 1)
+
+[node name="HintLabel" type="Label" parent="Panel/MarginContainer/VBoxContainer"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 6
+text = "按空格定火"
+horizontal_alignment = 1
