@@ -1,0 +1,32 @@
+[gd_scene format=3 uid="uid://player001"]
+
+[ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_col"]
+size = Vector2(14, 6)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_sprite"]
+size = Vector2(14, 16)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_highlight"]
+size = Vector2(16, 16)
+
+[node name="Player" type="CharacterBody2D"]
+script = ExtResource("1_player")
+
+[node name="Sprite2D" type="Sprite2D" parent="."]
+modulate = Color(0.2, 0.6, 0.9, 1)
+position = Vector2(0, -8)
+texture = SubResource("PlaceholderTexture2D_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="."]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_col")
+
+[node name="InteractionRaycast" type="RayCast2D" parent="."]
+target_position = Vector2(0, 16)
+collision_mask = 2
+
+[node name="TileHighlight" type="Sprite2D" parent="."]
+modulate = Color(1, 1, 1, 0.3)
+texture = SubResource("PlaceholderTexture2D_highlight")
