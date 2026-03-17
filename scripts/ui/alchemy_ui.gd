@@ -116,6 +116,8 @@ func _on_fire_finished(fire_modifier: int) -> void:
 	var recipe_id := AlchemyManager.find_recipe(_slot_a, _slot_b)
 	var quality := AlchemyManager.calculate_quality(recipe_id, _quality_a, _quality_b, fire_modifier)
 	Inventory.add_elixir(recipe_id, quality)
+	var elixir_key := "elixir:" + recipe_id + ":" + str(quality)
+	Hotbar.add_to_hotbar(elixir_key)
 	EventBus.action_performed.emit("brew", Vector2i.ZERO)
 	var is_new := AlchemyManager.discover(recipe_id)
 	var recipe := AlchemyManager.get_recipe(recipe_id)

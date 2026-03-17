@@ -39,7 +39,7 @@ func _physics_process(delta: float) -> void:
 	if input != Vector2.ZERO:
 		input = input.normalized()
 		_update_facing(input)
-		velocity = input * SPEED
+		velocity = input * SPEED * CultivationManager.get_speed_multiplier()
 	else:
 		velocity = Vector2.ZERO
 
@@ -107,6 +107,9 @@ func _use_hotbar_item() -> void:
 			"药铺":
 				EventBus.herb_shop_requested.emit()
 				return
+			"卧房":
+				EventBus.meditate_requested.emit()
+				return
 
 	var tile_world := Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE)
 	match item_id:
@@ -131,6 +134,8 @@ func _use_hotbar_item() -> void:
 					EventBus.show_floating_text.emit("播种 " + herb.get("name", ""), tile_world, ACTION_COLORS["plant"])
 				else:
 					_show_plant_fail(tile, tile_world, item_id)
+			elif ItemDB.is_elixir(item_id):
+				_consume_elixir(item_id, tile_world)
 			elif item_id == "":
 				var result := FarmManager.harvest(tile)
 				if not result.is_empty():
@@ -172,3 +177,18 @@ func _show_plant_fail(tile: Vector2i, tile_world: Vector2, item_id: String) -> v
 		var seed_id := ItemDB.get_seed_id(ItemDB.get_herb_id_from_seed(item_id))
 		if not Inventory.has_item(seed_id):
 			EventBus.show_floating_text.emit("种子不足", tile_world, FAIL_COLOR)
+
+func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
+	if not Inventory.remove_item(item_id):
+		return
+	var parts: PackedStringArray = item_id.split(":")
+	var recipe_id: String = parts[1]
+	var quality := int(parts[2])
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var effect: Dictionary = recipe.get("effect", {})
+	if effect.get("type", "") == "cultivation":
+		var base_exp: int = effect.get("base_exp", 0)
+		var multipliers := [0.5, 0.75, 1.0, 1.5]
+		var gained := int(base_exp * multipliers[clampi(quality, 0, 3)])
+		CultivationManager.add_exp(gained)
+		EventBus.show_floating_text.emit("+%d修为" % gained, tile_world, Color(0.7, 0.5, 1.0))

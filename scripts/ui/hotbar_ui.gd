@@ -81,6 +81,15 @@ func _update_slot(index: int) -> void:
 			return
 		var herb := ItemDB.get_herb(ItemDB.get_herb_id_from_seed(item_id))
 		label.text = "%s%d" % [herb.get("name", "?").left(1), count]
+	elif ItemDB.is_elixir(item_id):
+		var count := Inventory.get_count(item_id)
+		if count <= 0:
+			Hotbar.set_slot(index, "")
+			label.text = ""
+			return
+		var recipe_id: String = item_id.split(":")[1]
+		var recipe := AlchemyManager.get_recipe(recipe_id)
+		label.text = "%s%d" % [recipe.get("name", "?").left(1), count]
 	else:
 		label.text = item_id.left(1)
 

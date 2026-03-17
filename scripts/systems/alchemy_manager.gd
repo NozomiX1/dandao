@@ -27,7 +27,8 @@ func get_element_modifier(recipe_id: String) -> int:
 func calculate_quality(recipe_id: String, quality_a: int, quality_b: int, fire_modifier: int) -> int:
 	var avg_quality: float = (quality_a + quality_b) / 2.0
 	var element_mod := get_element_modifier(recipe_id)
-	var final_quality := roundi(avg_quality) + element_mod + fire_modifier
+	var realm_bonus := CultivationManager.get_alchemy_bonus()
+	var final_quality := roundi(avg_quality) + element_mod + fire_modifier + realm_bonus
 	return clampi(final_quality, 0, 3)
 
 func discover(recipe_id: String) -> bool:
