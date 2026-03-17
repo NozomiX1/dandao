@@ -8,15 +8,19 @@ const TILE_SIZE: int = 16
 @onready var tile_highlight: Sprite2D = $TileHighlight
 
 var facing: Vector2 = Vector2.DOWN
+var _current_zone: String = ""
 
 func _ready() -> void:
 	add_to_group("player")
+	EventBus.zone_entered.connect(func(z: String): _current_zone = z)
+	EventBus.zone_exited.connect(func(z: String):
+		if _current_zone == z: _current_zone = "")
 	var save_data := SaveManager.load_game()
 	var player_data: Dictionary = save_data.get("player", {})
 	if player_data.has("x"):
 		position = Vector2(player_data["x"], player_data["y"])
 
-func _physics_process(_delta: float) -> void:
+func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
 	input.x = Input.get_axis("move_left", "move_right")
 	input.y = Input.get_axis("move_up", "move_down")
@@ -56,6 +60,16 @@ func _unhandled_input(event: InputEvent) -> void:
 func _use_hotbar_item() -> void:
 	var item_id := Hotbar.get_selected_item()
 	var tile := get_faced_tile()
+
+	# Zone-specific interactions (empty hand)
+	if item_id == "":
+		match _current_zone:
+			"丹房":
+				EventBus.alchemy_requested.emit()
+				return
+			"药铺":
+				EventBus.herb_shop_requested.emit()
+				return
 
 	match item_id:
 		"hoe":
