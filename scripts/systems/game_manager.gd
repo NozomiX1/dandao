@@ -9,6 +9,8 @@ func _ready() -> void:
 		var data := SaveManager.load_game()
 		TimeManager.load_save_data(data.get("time", {}))
 		Inventory.load_save_data(data.get("inventory", {}))
+		FarmManager.load_save_data(data.get("farm", {}))
+		Hotbar.load_save_data(data.get("hotbar", {}))
 
 func change_scene(path: String) -> void:
 	current_scene_path = path

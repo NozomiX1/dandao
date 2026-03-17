@@ -3,6 +3,7 @@ extends Node
 signal time_changed(hour: int, minute: int)
 signal day_changed(day: int)
 signal phase_changed(phase: String)
+signal day_ending
 
 # Config
 const MINUTES_PER_REAL_SECOND: float = 7.0
@@ -31,10 +32,15 @@ func _advance_minute() -> void:
 		minute = 0
 		hour += 1
 		if hour >= DAY_END_HOUR:
-			_end_day()
+			_trigger_day_end()
+			return
 	time_changed.emit(hour, minute)
 	var new_phase := get_phase()
 	phase_changed.emit(new_phase)
+
+func _trigger_day_end() -> void:
+	paused = true
+	day_ending.emit()
 
 func get_phase() -> String:
 	if hour < 12:
@@ -49,12 +55,15 @@ func get_phase() -> String:
 func get_time_string() -> String:
 	return "第%d天 %02d:%02d" % [day, hour, minute]
 
-func _end_day() -> void:
+func advance_to_next_day() -> void:
 	day += 1
 	hour = DAY_START_HOUR
 	minute = 0
 	_accumulated = 0.0
+	paused = false
 	day_changed.emit(day)
+	time_changed.emit(hour, minute)
+	phase_changed.emit(get_phase())
 
 func get_save_data() -> Dictionary:
 	return {"day": day, "hour": hour, "minute": minute}

@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/maps/farm_tiles.gd" id="10_farmtiles"]
 [ext_resource type="Script" path="res://scripts/maps/exit_zone.gd" id="11_exit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/market.tscn" id="12_market"]
+[ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="13_summary"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -111,3 +112,5 @@ script = ExtResource("4_daynight")
 [node name="HotbarUI" parent="." instance=ExtResource("9_hotbar")]
 
 [node name="Market" parent="." instance=ExtResource("12_market")]
+
+[node name="DaySummary" parent="." instance=ExtResource("13_summary")]
