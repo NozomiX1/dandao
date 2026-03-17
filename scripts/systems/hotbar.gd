@@ -5,7 +5,7 @@ signal slot_changed(index: int, item_id: String)
 
 const SLOT_COUNT: int = 8
 
-var slots: Array[String] = []
+var slots: Array = []
 var selected: int = 0
 
 func _ready() -> void:
