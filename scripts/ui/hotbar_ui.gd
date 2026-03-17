@@ -7,8 +7,12 @@ const BORDER_NORMAL := Color(0.4, 0.4, 0.5, 0.6)
 const BORDER_SELECTED := Color(1.0, 0.9, 0.3, 1.0)
 
 @onready var container: HBoxContainer = $MarginContainer/HBoxContainer
+@onready var item_name_label: Label = $MarginContainer/ItemName
+
+var _name_tween: Tween
 
 func _ready() -> void:
+	item_name_label.modulate.a = 0.0
 	_build_slots()
 	Hotbar.selection_changed.connect(_on_selection_changed)
 	Hotbar.slot_changed.connect(_on_slot_changed)
@@ -88,6 +92,20 @@ func _update_selection() -> void:
 
 func _on_selection_changed(_index: int) -> void:
 	_update_selection()
+	_show_item_name()
+
+func _show_item_name() -> void:
+	var item_id: String = Hotbar.slots[Hotbar.selected]
+	if item_id == "":
+		item_name_label.text = ""
+		return
+	item_name_label.text = ItemDB.get_item_display_name(item_id)
+	item_name_label.modulate.a = 1.0
+	if _name_tween:
+		_name_tween.kill()
+	_name_tween = create_tween()
+	_name_tween.tween_interval(1.2)
+	_name_tween.tween_property(item_name_label, "modulate:a", 0.0, 0.4)
 
 func _on_slot_changed(index: int, _item_id: String) -> void:
 	_update_slot(index)
