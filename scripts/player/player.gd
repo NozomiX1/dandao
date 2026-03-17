@@ -38,20 +38,44 @@ func _update_facing(input: Vector2) -> void:
 		facing = Vector2.DOWN if input.y > 0 else Vector2.UP
 	raycast.target_position = facing * TILE_SIZE
 
-func _update_tile_highlight() -> void:
+func get_faced_tile() -> Vector2i:
 	var face_pos := position + facing * TILE_SIZE
-	tile_highlight.global_position = Vector2(
-		snappedi(int(face_pos.x), TILE_SIZE),
-		snappedi(int(face_pos.y), TILE_SIZE)
+	return Vector2i(
+		int(floor(face_pos.x / TILE_SIZE)),
+		int(floor(face_pos.y / TILE_SIZE))
 	)
+
+func _update_tile_highlight() -> void:
+	var tile := get_faced_tile()
+	tile_highlight.global_position = Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE + TILE_SIZE / 2)
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("interact"):
-		_try_interact()
+		_use_hotbar_item()
 
-func _try_interact() -> void:
-	raycast.force_raycast_update()
-	if raycast.is_colliding():
-		var collider := raycast.get_collider()
-		if collider.has_method("interact"):
-			collider.interact()
+func _use_hotbar_item() -> void:
+	var item_id := Hotbar.get_selected_item()
+	var tile := get_faced_tile()
+
+	match item_id:
+		"hoe":
+			if FarmManager.till(tile):
+				EventBus.action_performed.emit("till", tile)
+		"watering_can":
+			if FarmManager.water(tile):
+				EventBus.action_performed.emit("water", tile)
+		_:
+			if ItemDB.is_seed(item_id):
+				var herb_id := ItemDB.get_herb_id_from_seed(item_id)
+				if FarmManager.plant(tile, herb_id):
+					EventBus.action_performed.emit("plant", tile)
+			elif item_id == "":
+				var result := FarmManager.harvest(tile)
+				if not result.is_empty():
+					EventBus.action_performed.emit("harvest", tile)
+			else:
+				raycast.force_raycast_update()
+				if raycast.is_colliding():
+					var collider := raycast.get_collider()
+					if collider.has_method("interact"):
+						collider.interact()

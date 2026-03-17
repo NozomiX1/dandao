@@ -25,6 +25,7 @@ Inventory="*res://scripts/systems/inventory.gd"
 EventBus="*res://scripts/systems/event_bus.gd"
 ItemDB="*res://scripts/systems/item_db.gd"
 Hotbar="*res://scripts/systems/hotbar.gd"
+FarmManager="*res://scripts/systems/farm_manager.gd"
 
 [display]
 

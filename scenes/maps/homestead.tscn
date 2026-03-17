@@ -9,6 +9,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="7_dialog"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="8_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hotbar.tscn" id="9_hotbar"]
+[ext_resource type="Script" path="res://scripts/maps/farm_tiles.gd" id="10_farmtiles"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -30,9 +31,12 @@ tile_set = ExtResource("3_tileset")
 [node name="Walls" type="TileMapLayer" parent="."]
 tile_set = ExtResource("3_tileset")
 
+[node name="FarmTiles" type="Node2D" parent="."]
+script = ExtResource("10_farmtiles")
+
 [node name="Zones" type="Node2D" parent="."]
 
-[node name="HerbGarden" type="Area2D" parent="Zones"]
+[node name="HerbGarden" type="Area2D" parent="Zones" groups=["herb_garden"]]
 position = Vector2(80, 200)
 collision_layer = 0
 collision_mask = 1
