@@ -10,6 +10,8 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="8_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hotbar.tscn" id="9_hotbar"]
 [ext_resource type="Script" path="res://scripts/maps/farm_tiles.gd" id="10_farmtiles"]
+[ext_resource type="Script" path="res://scripts/maps/exit_zone.gd" id="11_exit"]
+[ext_resource type="PackedScene" path="res://scenes/ui/market.tscn" id="12_market"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -22,6 +24,9 @@ size = Vector2(64, 48)
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_bedroom"]
 size = Vector2(48, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(320, 16)
 
 [node name="Homestead" type="Node2D"]
 
@@ -76,6 +81,15 @@ zone_name = "卧房"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Bedroom"]
 shape = SubResource("RectangleShape2D_bedroom")
 
+[node name="ExitZone" type="Area2D" parent="."]
+position = Vector2(240, 300)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("11_exit")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitZone"]
+shape = SubResource("RectangleShape2D_exit")
+
 [node name="Player" parent="." instance=ExtResource("1_player")]
 position = Vector2(240, 160)
 
@@ -95,3 +109,5 @@ script = ExtResource("4_daynight")
 [node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
 
 [node name="HotbarUI" parent="." instance=ExtResource("9_hotbar")]
+
+[node name="Market" parent="." instance=ExtResource("12_market")]
