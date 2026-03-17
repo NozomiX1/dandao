@@ -1,4 +1,4 @@
-[gd_resource type="TileSet" format=3 uid="uid://tileset001"]
+[gd_resource type="TileSet" format=3]
 
 [resource]
 tile_size = Vector2i(16, 16)

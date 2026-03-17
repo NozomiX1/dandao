@@ -1,8 +1,8 @@
-[gd_scene format=3 uid="uid://homestead001"]
+[gd_scene format=3]
 
-[ext_resource type="PackedScene" uid="uid://player001" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/maps/zone_area.gd" id="2_zone"]
-[ext_resource type="TileSet" uid="uid://tileset001" path="res://assets/tilesets/homestead/placeholder_tileset.tres" id="3_tileset"]
+[ext_resource type="TileSet" path="res://assets/tilesets/homestead/placeholder_tileset.tres" id="3_tileset"]
 [ext_resource type="Script" path="res://scripts/maps/day_night.gd" id="4_daynight"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/zone_label.tscn" id="6_zonelabel"]
