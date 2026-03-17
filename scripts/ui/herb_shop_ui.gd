@@ -51,8 +51,8 @@ func _refresh_list() -> void:
 		var btn := Button.new()
 		btn.text = "出售"
 		btn.add_theme_font_size_override("font_size", 6)
-		var iid := item_id
-		var p := price
+		var iid: String = item_id
+		var p: int = price
 		btn.pressed.connect(func(): _sell(iid, p))
 		row.add_child(btn)
 		item_list.add_child(row)

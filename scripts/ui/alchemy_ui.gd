@@ -146,7 +146,7 @@ func _update_recipe_book() -> void:
 			var btn := Button.new()
 			btn.text = "%s = %s + %s" % [recipe.get("name", ""), herb_a.get("name", ""), herb_b.get("name", "")]
 			btn.add_theme_font_size_override("font_size", 6)
-			var rid := recipe_id
+			var rid: String = recipe_id
 			btn.pressed.connect(func(): _auto_fill_recipe(rid))
 			recipe_list.add_child(btn)
 		else:
