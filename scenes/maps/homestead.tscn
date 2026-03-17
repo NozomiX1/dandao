@@ -3,6 +3,10 @@
 [ext_resource type="PackedScene" uid="uid://player001" path="res://scenes/player/player.tscn" id="1_player"]
 [ext_resource type="Script" path="res://scripts/maps/zone_area.gd" id="2_zone"]
 [ext_resource type="TileSet" uid="uid://tileset001" path="res://assets/tilesets/homestead/placeholder_tileset.tres" id="3_tileset"]
+[ext_resource type="Script" path="res://scripts/maps/day_night.gd" id="4_daynight"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
+[ext_resource type="PackedScene" path="res://scenes/ui/zone_label.tscn" id="6_zonelabel"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="7_dialog"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -74,3 +78,10 @@ position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
 [node name="DayNight" type="CanvasModulate" parent="."]
+script = ExtResource("4_daynight")
+
+[node name="HUD" parent="." instance=ExtResource("5_hud")]
+
+[node name="ZoneLabel" parent="." instance=ExtResource("6_zonelabel")]
+
+[node name="DialogBox" parent="." instance=ExtResource("7_dialog")]
