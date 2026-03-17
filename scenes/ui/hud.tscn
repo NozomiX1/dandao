@@ -23,6 +23,13 @@ layout_mode = 2
 theme_override_font_sizes/font_size = 10
 text = "第1天 06:00"
 
+[node name="RealmLabel" type="Label" parent="MarginContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "炼气 0/200"
+horizontal_alignment = 1
+
 [node name="GoldLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 10

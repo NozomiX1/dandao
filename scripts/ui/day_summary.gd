@@ -5,6 +5,7 @@ extends CanvasLayer
 @onready var continue_btn: Button = $Panel/MarginContainer/VBoxContainer/ContinueBtn
 
 var _gold_start: int = 0
+var _exp_start: int = 0
 var _harvests: int = 0
 var _brews: int = 0
 
@@ -16,9 +17,11 @@ func _ready() -> void:
 	EventBus.action_performed.connect(_on_action)
 	continue_btn.pressed.connect(_on_continue)
 	_gold_start = Inventory.gold
+	_exp_start = CultivationManager.exp
 
 func _on_new_day(_day: int) -> void:
 	_gold_start = Inventory.gold
+	_exp_start = CultivationManager.exp
 	_harvests = 0
 	_brews = 0
 
@@ -47,6 +50,10 @@ func _show_summary() -> void:
 		text += "今日收获: %d 次\n" % _harvests
 	if _brews > 0:
 		text += "今日炼丹: %d 次\n" % _brews
+	var exp_gained: int = CultivationManager.exp - _exp_start
+	if exp_gained > 0:
+		text += "修为: [color=#66bbff]+%d[/color]\n" % exp_gained
+	text += "境界: %s\n" % CultivationManager.get_level_name()
 	text += "灵石: %d" % Inventory.gold
 	if gold_diff != 0:
 		var sign := "+" if gold_diff > 0 else ""

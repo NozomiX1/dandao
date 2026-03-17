@@ -3,6 +3,7 @@ extends CanvasLayer
 const ZONE_HINTS := {
 	"丹房": "空手按空格 — 炼丹",
 	"药铺": "空手按空格 — 药铺",
+	"卧房": "空手按空格 — 修炼",
 }
 
 @onready var label: Label = $CenterContainer/Label

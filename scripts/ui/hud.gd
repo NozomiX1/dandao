@@ -1,16 +1,19 @@
 extends CanvasLayer
 
 @onready var time_label: Label = $MarginContainer/HBoxContainer/TimeLabel
+@onready var realm_label: Label = $MarginContainer/HBoxContainer/RealmLabel
 @onready var gold_label: Label = $MarginContainer/HBoxContainer/GoldLabel
 @onready var save_indicator: Label = $SaveIndicator
 
 var _gold_tween: Tween
 var _save_tween: Tween
+var _realm_tween: Tween
 
 func _ready() -> void:
 	TimeManager.time_changed.connect(_on_time_changed)
 	Inventory.gold_changed.connect(_on_gold_changed)
 	EventBus.game_saved.connect(_on_game_saved)
+	CultivationManager.level_up.connect(_on_level_up)
 	save_indicator.modulate.a = 0.0
 	_update()
 
@@ -24,12 +27,17 @@ func _on_gold_changed(_amount: int) -> void:
 func _update() -> void:
 	_update_time()
 	_update_gold()
+	_update_realm()
 
 func _update_time() -> void:
 	time_label.text = TimeManager.get_time_string()
 
 func _update_gold() -> void:
 	gold_label.text = "灵石:%d" % Inventory.gold
+
+func _update_realm() -> void:
+	var threshold := CultivationManager.get_next_threshold()
+	realm_label.text = "%s %d/%d" % [CultivationManager.get_level_name(), CultivationManager.exp, threshold]
 
 func _flash_gold() -> void:
 	if _gold_tween:
@@ -40,6 +48,20 @@ func _flash_gold() -> void:
 	_gold_tween.tween_property(gold_label, "scale", Vector2.ONE, 0.2)
 	_gold_tween.tween_interval(0.3)
 	_gold_tween.tween_callback(func(): gold_label.remove_theme_color_override("font_color"))
+
+func _on_level_up(level_name: String) -> void:
+	_update_realm()
+	if _realm_tween:
+		_realm_tween.kill()
+	realm_label.add_theme_color_override("font_color", Color(1, 0.9, 0.3))
+	_realm_tween = create_tween()
+	_realm_tween.tween_property(realm_label, "scale", Vector2(1.3, 1.3), 0.15)
+	_realm_tween.tween_property(realm_label, "scale", Vector2.ONE, 0.25)
+	_realm_tween.tween_interval(1.0)
+	_realm_tween.tween_callback(func(): realm_label.remove_theme_color_override("font_color"))
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		EventBus.show_floating_text.emit("突破！%s境" % level_name, player.position - Vector2(0, 24), Color(1, 0.85, 0.2))
 
 func _on_game_saved() -> void:
 	if _save_tween:
