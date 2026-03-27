@@ -4,42 +4,55 @@
     "element": "wood",
     "grow_days": 2,
     "seed_cost": 10,
-    "base_sale": 25
+    "base_sale": 25,
+    "seasons": ["spring", "summer"]
   },
   "chiyan": {
     "name": "赤焰花",
     "element": "fire",
     "grow_days": 3,
     "seed_cost": 20,
-    "base_sale": 45
+    "base_sale": 45,
+    "seasons": ["summer"]
   },
   "lingzhi": {
     "name": "灵芝",
     "element": "wood",
     "grow_days": 5,
     "seed_cost": 50,
-    "base_sale": 120
+    "base_sale": 120,
+    "seasons": ["spring", "summer"]
   },
   "yangyan": {
     "name": "阳炎菇",
     "element": "fire",
     "grow_days": 2,
     "seed_cost": 15,
-    "base_sale": 30
+    "base_sale": 30,
+    "seasons": ["summer"]
   },
   "yuehua": {
     "name": "月华草",
     "element": "water",
     "grow_days": 3,
     "seed_cost": 20,
-    "base_sale": 40
+    "base_sale": 40,
+    "seasons": ["autumn", "winter"]
   },
   "houtu": {
     "name": "厚土根",
     "element": "earth",
     "grow_days": 4,
     "seed_cost": 25,
-    "base_sale": 60
+    "base_sale": 60,
+    "seasons": ["spring", "autumn"]
   },
-  "jinfeng": { "name": "金锋叶", "element": "metal", "grow_days": 3, "seed_cost": 25, "base_sale": 50 }
+  "jinfeng": {
+    "name": "金锋叶",
+    "element": "metal",
+    "grow_days": 3,
+    "seed_cost": 25,
+    "base_sale": 50,
+    "seasons": ["autumn"]
+  }
 }
