@@ -5,6 +5,13 @@ extends CanvasLayer
 @onready var gold_label: Label = $MarginContainer/HBoxContainer/GoldLabel
 @onready var save_indicator: Label = $SaveIndicator
 
+const SEASON_COLORS := {
+	"spring": Color(0.54, 0.76, 0.29),
+	"summer": Color(1.0, 0.34, 0.13),
+	"autumn": Color(1.0, 0.6, 0.0),
+	"winter": Color(0.26, 0.65, 0.96)
+}
+
 var _gold_tween: Tween
 var _save_tween: Tween
 var _realm_tween: Tween
@@ -15,6 +22,7 @@ func _ready() -> void:
 	EventBus.game_saved.connect(_on_game_saved)
 	CultivationManager.level_up.connect(_on_level_up)
 	CultivationManager.exp_changed.connect(_on_exp_changed)
+	TimeManager.season_changed.connect(_on_season_changed)
 	save_indicator.modulate.a = 0.0
 	_update()
 
@@ -32,6 +40,8 @@ func _update() -> void:
 
 func _update_time() -> void:
 	time_label.text = TimeManager.get_time_string()
+	var color: Color = SEASON_COLORS.get(TimeManager.get_season(), Color.WHITE)
+	time_label.add_theme_color_override("font_color", color)
 
 func _update_gold() -> void:
 	gold_label.text = "灵石:%d" % Inventory.gold
@@ -52,6 +62,9 @@ func _flash_gold() -> void:
 
 func _on_exp_changed(_amount: int) -> void:
 	_update_realm()
+
+func _on_season_changed(_season: String) -> void:
+	_update_time()
 
 func _on_level_up(level_name: String) -> void:
 	_update_realm()
