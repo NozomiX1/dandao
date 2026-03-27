@@ -30,6 +30,7 @@ func _ready() -> void:
 	var player_data: Dictionary = save_data.get("player", {})
 	if player_data.has("x"):
 		position = Vector2(player_data["x"], player_data["y"])
+	TimeManager.season_changed.connect(_on_season_changed)
 
 func _physics_process(delta: float) -> void:
 	var input := Vector2.ZERO
@@ -128,12 +129,13 @@ func _use_hotbar_item() -> void:
 		_:
 			if ItemDB.is_seed(item_id):
 				var herb_id := ItemDB.get_herb_id_from_seed(item_id)
-				if FarmManager.plant(tile, herb_id):
+				var result := FarmManager.plant(tile, herb_id)
+				if result == FarmManager.PlantResult.OK:
 					EventBus.action_performed.emit("plant", tile)
 					var herb := ItemDB.get_herb(herb_id)
 					EventBus.show_floating_text.emit("播种 " + herb.get("name", ""), tile_world, ACTION_COLORS["plant"])
 				else:
-					_show_plant_fail(tile, tile_world, item_id)
+					_show_plant_fail(tile, tile_world, item_id, result)
 			elif ItemDB.is_elixir(item_id):
 				_consume_elixir(item_id, tile_world)
 			elif item_id == "":
@@ -169,14 +171,26 @@ func _show_water_fail(tile: Vector2i, tile_world: Vector2) -> void:
 		if tile_data.get("watered_today", false):
 			EventBus.show_floating_text.emit("今天浇过了", tile_world, FAIL_COLOR)
 
-func _show_plant_fail(tile: Vector2i, tile_world: Vector2, item_id: String) -> void:
-	var state := FarmManager.get_tile_state(tile)
-	if state != FarmManager.TileState.TILLED:
-		EventBus.show_floating_text.emit("需要先耕地", tile_world, FAIL_COLOR)
-	else:
-		var seed_id := ItemDB.get_seed_id(ItemDB.get_herb_id_from_seed(item_id))
-		if not Inventory.has_item(seed_id):
+func _show_plant_fail(tile: Vector2i, tile_world: Vector2, item_id: String, result: int) -> void:
+	match result:
+		FarmManager.PlantResult.WRONG_STATE:
+			EventBus.show_floating_text.emit("需要先耕地", tile_world, FAIL_COLOR)
+		FarmManager.PlantResult.OFF_SEASON:
+			EventBus.show_floating_text.emit("非当季无法播种", tile_world, FAIL_COLOR)
+		FarmManager.PlantResult.NO_SEED:
 			EventBus.show_floating_text.emit("种子不足", tile_world, FAIL_COLOR)
+
+func _on_season_changed(season: String) -> void:
+	var season_names := {"spring": "春", "summer": "夏", "autumn": "秋", "winter": "冬"}
+	var season_colors := {
+		"spring": Color(0.54, 0.76, 0.29),
+		"summer": Color(1.0, 0.34, 0.13),
+		"autumn": Color(1.0, 0.6, 0.0),
+		"winter": Color(0.26, 0.65, 0.96)
+	}
+	var name: String = season_names.get(season, "")
+	var color: Color = season_colors.get(season, Color.WHITE)
+	EventBus.show_floating_text.emit("— %s —" % name, position - Vector2(0, 24), color)
 
 func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
 	if not Inventory.remove_item(item_id):
