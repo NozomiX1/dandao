@@ -4,6 +4,8 @@ signal tile_updated(pos: Vector2i, data: Dictionary)
 
 enum TileState { NONE, TILLED, PLANTED, MATURE }
 
+enum PlantResult { OK, WRONG_STATE, NO_SEED, OFF_SEASON }
+
 var tiles: Dictionary = {}  # Vector2i -> Dictionary
 
 func _ready() -> void:
@@ -35,24 +37,28 @@ func till(pos: Vector2i) -> bool:
 		return false
 	if get_tile_state(pos) != TileState.NONE:
 		return false
-	tiles[pos] = {"state": TileState.TILLED, "herb_id": "", "growth_day": 0, "missed_days": 0, "watered_today": false}
+	tiles[pos] = {"state": TileState.TILLED, "herb_id": "", "growth_day": 0.0, "missed_days": 0, "watered_today": false}
 	tile_updated.emit(pos, tiles[pos])
 	return true
 
-func plant(pos: Vector2i, herb_id: String) -> bool:
+func plant(pos: Vector2i, herb_id: String) -> int:
 	if get_tile_state(pos) != TileState.TILLED:
-		return false
+		return PlantResult.WRONG_STATE
+	var herb := ItemDB.get_herb(herb_id)
+	var seasons: Array = herb.get("seasons", [])
+	if not seasons.has(TimeManager.get_season()):
+		return PlantResult.OFF_SEASON
 	var seed_id := ItemDB.get_seed_id(herb_id)
 	if not Inventory.has_item(seed_id):
-		return false
+		return PlantResult.NO_SEED
 	Inventory.remove_item(seed_id)
 	tiles[pos]["state"] = TileState.PLANTED
 	tiles[pos]["herb_id"] = herb_id
-	tiles[pos]["growth_day"] = 0
+	tiles[pos]["growth_day"] = 0.0
 	tiles[pos]["missed_days"] = 0
 	tiles[pos]["watered_today"] = false
 	tile_updated.emit(pos, tiles[pos])
-	return true
+	return PlantResult.OK
 
 func water(pos: Vector2i) -> bool:
 	var state := get_tile_state(pos)
@@ -71,19 +77,22 @@ func harvest(pos: Vector2i) -> Dictionary:
 	var herb_id: String = tile_data["herb_id"]
 	var quality := ItemDB.get_quality_index(tile_data["missed_days"])
 	Inventory.add_herb(herb_id, quality)
-	tiles[pos] = {"state": TileState.TILLED, "herb_id": "", "growth_day": 0, "missed_days": 0, "watered_today": false}
+	tiles[pos] = {"state": TileState.TILLED, "herb_id": "", "growth_day": 0.0, "missed_days": 0, "watered_today": false}
 	tile_updated.emit(pos, tiles[pos])
 	return {"herb_id": herb_id, "quality": quality}
 
 func _on_day_changed(_day: int) -> void:
+	var current_season := TimeManager.get_season()
 	for pos in tiles:
 		var tile: Dictionary = tiles[pos]
 		if tile["state"] == TileState.PLANTED:
 			if not tile["watered_today"]:
 				tile["missed_days"] += 1
-			tile["growth_day"] += 1
-			tile["watered_today"] = false
 			var herb := ItemDB.get_herb(tile["herb_id"])
+			var seasons: Array = herb.get("seasons", [])
+			var growth_increment := 1.0 if seasons.has(current_season) else 0.5
+			tile["growth_day"] = tile.get("growth_day", 0) + growth_increment
+			tile["watered_today"] = false
 			if tile["growth_day"] >= herb.get("grow_days", 999):
 				tile["state"] = TileState.MATURE
 			tile_updated.emit(pos, tile)
