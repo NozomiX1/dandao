@@ -1,6 +1,7 @@
 extends Node
 
 signal level_up(level_name: String)
+signal exp_changed(amount: int)
 
 var realms: Array = []
 var exp: int = 0
@@ -16,6 +17,7 @@ func _load_data() -> void:
 
 func add_exp(amount: int) -> void:
 	exp += amount
+	exp_changed.emit(exp)
 	_check_level_up()
 
 func _check_level_up() -> void:

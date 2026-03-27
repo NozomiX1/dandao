@@ -14,6 +14,7 @@ func _ready() -> void:
 	Inventory.gold_changed.connect(_on_gold_changed)
 	EventBus.game_saved.connect(_on_game_saved)
 	CultivationManager.level_up.connect(_on_level_up)
+	CultivationManager.exp_changed.connect(_on_exp_changed)
 	save_indicator.modulate.a = 0.0
 	_update()
 
@@ -48,6 +49,9 @@ func _flash_gold() -> void:
 	_gold_tween.tween_property(gold_label, "scale", Vector2.ONE, 0.2)
 	_gold_tween.tween_interval(0.3)
 	_gold_tween.tween_callback(func(): gold_label.remove_theme_color_override("font_color"))
+
+func _on_exp_changed(_amount: int) -> void:
+	_update_realm()
 
 func _on_level_up(level_name: String) -> void:
 	_update_realm()
