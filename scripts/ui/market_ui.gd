@@ -43,8 +43,13 @@ func _refresh_list() -> void:
 		for herb_id in ItemDB.herbs:
 			var herb: Dictionary = ItemDB.herbs[herb_id]
 			var seed_cost: int = herb.get("seed_cost", 0)
+			var seasons: Array = herb.get("seasons", [])
+			var in_season := seasons.has(TimeManager.get_season())
+			var label: String = herb.get("name", "") + "种子"
+			if not in_season:
+				label += "(非当季)"
 			var row := _create_row(
-				herb.get("name", "") + "种子",
+				label,
 				"%d灵石" % seed_cost,
 				func(): _buy_seed(herb_id, seed_cost)
 			)
@@ -56,13 +61,23 @@ func _refresh_list() -> void:
 				var herb_id: String = parts[0]
 				var quality := int(parts[1])
 				var count: int = Inventory.get_count(item_id)
-				var price := ItemDB.get_sale_price(herb_id, quality)
+				var base_price := ItemDB.get_sale_price(herb_id, quality)
 				var herb := ItemDB.get_herb(herb_id)
+				var seasons: Array = herb.get("seasons", [])
+				var modifier := 1.0 if seasons.has(TimeManager.get_season()) else 1.5
+				var final_price := int(base_price * modifier)
 				var display := "%s(%s)x%d" % [herb.get("name", ""), ItemDB.get_quality_name(quality), count]
+				var price_text: String
+				if modifier > 1.0:
+					price_text = "%d灵石(×1.5)" % final_price
+				else:
+					price_text = "%d灵石" % final_price
+				var fid: String = item_id
+				var fp: int = final_price
 				var row := _create_row(
 					display,
-					"%d灵石" % price,
-					func(): _sell_herb(item_id, price)
+					price_text,
+					func(): _sell_herb(fid, fp)
 				)
 				item_list.add_child(row)
 
