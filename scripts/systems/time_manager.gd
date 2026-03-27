@@ -4,6 +4,7 @@ signal time_changed(hour: int, minute: int)
 signal day_changed(day: int)
 signal phase_changed(phase: String)
 signal day_ending
+signal season_changed(season: String)
 
 # Config
 const MINUTES_PER_REAL_SECOND: float = 7.0
@@ -53,9 +54,34 @@ func get_phase() -> String:
 		return "night"
 
 func get_time_string() -> String:
-	return "第%d天 %02d:%02d" % [day, hour, minute]
+	return "第%d年 %s·第%d天 %02d:%02d" % [get_year(), get_season_name(), get_season_day(), hour, minute]
+
+func get_season() -> String:
+	var day_in_year := ((day - 1) % 28)
+	if day_in_year < 7:
+		return "spring"
+	if day_in_year < 14:
+		return "summer"
+	if day_in_year < 21:
+		return "autumn"
+	return "winter"
+
+func get_season_name() -> String:
+	match get_season():
+		"spring": return "春"
+		"summer": return "夏"
+		"autumn": return "秋"
+		"winter": return "冬"
+		_: return ""
+
+func get_season_day() -> int:
+	return ((day - 1) % 7) + 1
+
+func get_year() -> int:
+	return ((day - 1) / 28) + 1
 
 func advance_to_next_day() -> void:
+	var old_season := get_season()
 	day += 1
 	hour = DAY_START_HOUR
 	minute = 0
@@ -64,6 +90,9 @@ func advance_to_next_day() -> void:
 	day_changed.emit(day)
 	time_changed.emit(hour, minute)
 	phase_changed.emit(get_phase())
+	var new_season := get_season()
+	if new_season != old_season:
+		season_changed.emit(new_season)
 
 func get_save_data() -> Dictionary:
 	return {"day": day, "hour": hour, "minute": minute}
