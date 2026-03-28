@@ -10,3 +10,9 @@ signal meditate_requested
 signal show_floating_text(text: String, world_pos: Vector2, color: Color)
 signal game_saved
 signal herb_collected(herb_id: String, quality: String)
+signal recipe_shop_requested
+signal quest_board_requested
+signal elder_requested
+signal material_shop_requested
+signal quest_accepted(quest_id: String)
+signal quest_completed(quest_id: String)
