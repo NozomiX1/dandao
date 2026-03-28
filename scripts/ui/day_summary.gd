@@ -56,6 +56,7 @@ func _show_summary() -> void:
 	text += "境界: %s\n" % CultivationManager.get_level_name()
 	text += "灵石: %d" % Inventory.gold
 	if gold_diff != 0:
+		@warning_ignore("shadowed_global_identifier")
 		var sign := "+" if gold_diff > 0 else ""
 		text += " ([color=%s]%s%d[/color])" % [
 			"#66ff77" if gold_diff > 0 else "#ff6666",

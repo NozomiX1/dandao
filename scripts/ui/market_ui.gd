@@ -105,7 +105,6 @@ func _buy_seed(herb_id: String, cost: int) -> void:
 		Inventory.add_item(seed_id)
 		Hotbar.add_to_hotbar(seed_id)
 		_refresh_list()
-		var herb := ItemDB.get_herb(herb_id)
 		var player := get_tree().get_first_node_in_group("player")
 		if player:
 			EventBus.show_floating_text.emit("-%d灵石" % cost, player.position - Vector2(0, 16), Color(1, 0.5, 0.5))
