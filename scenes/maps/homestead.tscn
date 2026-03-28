@@ -38,6 +38,9 @@ size = Vector2(320, 16)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_wilderness_exit"]
 size = Vector2(16, 320)
 
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_town_exit"]
+size = Vector2(16, 320)
+
 [node name="Homestead" type="Node2D" unique_id=1533145842]
 script = ExtResource("1_oo8s2")
 
@@ -159,3 +162,15 @@ label_direction = "←"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToWilderness" unique_id=918749185]
 shape = SubResource("RectangleShape2D_wilderness_exit")
+
+[node name="ExitToTown" type="Area2D" parent="." unique_id=1504595963]
+position = Vector2(552, 160)
+collision_layer = 0
+script = ExtResource("18_2dlsw")
+target_scene = "res://scenes/maps/town.tscn"
+target_spawn = "spawn_from_homestead"
+label_text = "坊市"
+label_direction = "→"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToTown" unique_id=759141968]
+shape = SubResource("RectangleShape2D_town_exit")
