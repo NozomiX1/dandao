@@ -101,6 +101,9 @@ func _use_hotbar_item() -> void:
 
 	# Zone-specific interactions (empty hand)
 	if item_id == "":
+		if _current_zone.begins_with("采集:"):
+			_collect_nearby_gatherable()
+			return
 		match _current_zone:
 			"丹房":
 				EventBus.alchemy_requested.emit()
@@ -191,6 +194,13 @@ func _on_season_changed(season: String) -> void:
 	var name: String = season_names.get(season, "")
 	var color: Color = season_colors.get(season, Color.WHITE)
 	EventBus.show_floating_text.emit("— %s —" % name, position - Vector2(0, 24), color)
+
+func _collect_nearby_gatherable() -> void:
+	var gatherables := get_tree().get_nodes_in_group("gatherable")
+	for g in gatherables:
+		if g.has_method("interact") and position.distance_to(g.position) < 20.0:
+			g.interact()
+			return
 
 func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
 	if not Inventory.remove_item(item_id):
