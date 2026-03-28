@@ -40,7 +40,7 @@ func _refresh() -> void:
 		var required_realm: int = int(entry.get("required_realm", 0))
 		var recipe := AlchemyManager.get_recipe(recipe_id)
 		var recipe_name: String = recipe.get("name", recipe_id)
-		var owned := AlchemyManager.is_discovered(recipe_id)
+		var owned := AlchemyManager.is_recipe_unlocked(recipe_id)
 
 		var row := HBoxContainer.new()
 		var name_label := Label.new()
@@ -84,7 +84,7 @@ func _refresh() -> void:
 func _buy(recipe_id: String, price: int) -> void:
 	if not Inventory.spend_gold(price):
 		return
-	AlchemyManager.discover(recipe_id)
+	AlchemyManager.unlock_recipe(recipe_id)
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
