@@ -47,6 +47,12 @@ func get_item_display_name(item_id: String) -> String:
 		return "浇水壶"
 	if is_elixir(item_id):
 		return get_elixir_display_name(item_id)
+	if ":" in item_id:
+		var parts: PackedStringArray = item_id.split(":")
+		var herb_id: String = parts[0]
+		if herbs.has(herb_id):
+			var quality := int(parts[1])
+			return "%s(%s)" % [herbs[herb_id].get("name", herb_id), get_quality_name(quality)]
 	return item_id
 
 func is_elixir(item_id: String) -> bool:
