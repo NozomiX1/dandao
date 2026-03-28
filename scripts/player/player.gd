@@ -114,6 +114,18 @@ func _use_hotbar_item() -> void:
 			"卧房":
 				EventBus.meditate_requested.emit()
 				return
+			"方老":
+				EventBus.recipe_shop_requested.emit()
+				return
+			"悬赏榜":
+				EventBus.quest_board_requested.emit()
+				return
+			"无名道人":
+				EventBus.elder_requested.emit()
+				return
+			"药婆":
+				EventBus.material_shop_requested.emit()
+				return
 
 	var tile_world := Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE)
 	match item_id:
