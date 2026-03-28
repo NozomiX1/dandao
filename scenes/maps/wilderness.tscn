@@ -1,0 +1,341 @@
+[gd_scene format=3 uid="uid://bccomcbwo0vsy"]
+
+[ext_resource type="Script" uid="uid://qdmagseoa62u" path="res://scripts/maps/wilderness.gd" id="1_xe0g2"]
+[ext_resource type="Script" uid="uid://bcqkwqdage38c" path="res://scripts/maps/map_exit_zone.gd" id="2_gghpx"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="3_5528b"]
+[ext_resource type="Script" uid="uid://leuovek3sc23" path="res://scripts/maps/day_night.gd" id="4_yjsnk"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_aysqi"]
+[ext_resource type="PackedScene" path="res://scenes/ui/zone_label.tscn" id="6_l5e5a"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="7_ode0k"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="8_5ip26"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hotbar.tscn" id="9_t8e0w"]
+[ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="10_c4x3u"]
+[ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="11_etj8c"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(16, 320)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_sprite"]
+size = Vector2(14, 16)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_col"]
+size = Vector2(14, 6)
+
+[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_highlight"]
+size = Vector2(16, 16)
+
+[node name="Wilderness" type="Node2D" unique_id=494050471]
+script = ExtResource("1_xe0g2")
+
+[node name="Background" type="ColorRect" parent="." unique_id=365151191]
+offset_right = 400.0
+offset_bottom = 320.0
+color = Color(0.1, 0.2, 0.12, 1)
+
+[node name="GatherPoints" type="Node2D" parent="." unique_id=914599213]
+
+[node name="Point1" type="Marker2D" parent="GatherPoints" unique_id=36339685]
+position = Vector2(48, 32)
+
+[node name="Point2" type="Marker2D" parent="GatherPoints" unique_id=2044999447]
+position = Vector2(112, 48)
+
+[node name="Point3" type="Marker2D" parent="GatherPoints" unique_id=1018333901]
+position = Vector2(176, 72)
+
+[node name="Point4" type="Marker2D" parent="GatherPoints" unique_id=1486024043]
+position = Vector2(240, 40)
+
+[node name="Point5" type="Marker2D" parent="GatherPoints" unique_id=554138326]
+position = Vector2(304, 80)
+
+[node name="Point6" type="Marker2D" parent="GatherPoints" unique_id=600973212]
+position = Vector2(64, 112)
+
+[node name="Point7" type="Marker2D" parent="GatherPoints" unique_id=1061888126]
+position = Vector2(144, 128)
+
+[node name="Point8" type="Marker2D" parent="GatherPoints" unique_id=1284893716]
+position = Vector2(208, 160)
+
+[node name="Point9" type="Marker2D" parent="GatherPoints" unique_id=1798800081]
+position = Vector2(288, 144)
+
+[node name="Point10" type="Marker2D" parent="GatherPoints" unique_id=947651720]
+position = Vector2(352, 112)
+
+[node name="Point11" type="Marker2D" parent="GatherPoints" unique_id=508338209]
+position = Vector2(80, 192)
+
+[node name="Point12" type="Marker2D" parent="GatherPoints" unique_id=137676745]
+position = Vector2(160, 208)
+
+[node name="Point13" type="Marker2D" parent="GatherPoints" unique_id=1846148451]
+position = Vector2(240, 224)
+
+[node name="Point14" type="Marker2D" parent="GatherPoints" unique_id=341083822]
+position = Vector2(320, 200)
+
+[node name="Point15" type="Marker2D" parent="GatherPoints" unique_id=1878204064]
+position = Vector2(48, 264)
+
+[node name="Point16" type="Marker2D" parent="GatherPoints" unique_id=754953518]
+position = Vector2(128, 272)
+
+[node name="Point17" type="Marker2D" parent="GatherPoints" unique_id=1926752467]
+position = Vector2(208, 288)
+
+[node name="Point18" type="Marker2D" parent="GatherPoints" unique_id=613742705]
+position = Vector2(336, 272)
+
+[node name="Spawns" type="Node2D" parent="." unique_id=405112351 groups=["spawns"]]
+
+[node name="spawn_from_homestead" type="Marker2D" parent="Spawns" unique_id=734715034]
+position = Vector2(376, 160)
+
+[node name="ExitToHomestead" type="Area2D" parent="." unique_id=296012357]
+position = Vector2(392, 160)
+collision_layer = 0
+script = ExtResource("2_gghpx")
+target_scene = "res://scenes/maps/homestead.tscn"
+target_spawn = "spawn_from_wilderness"
+label_text = "回家"
+label_direction = "→"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToHomestead" unique_id=1741846959]
+shape = SubResource("RectangleShape2D_exit")
+
+[node name="Player" parent="." unique_id=487046392 instance=ExtResource("3_5528b")]
+position = Vector2(200, 160)
+
+[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=1403166783]
+modulate = Color(0.2, 0.6, 0.9, 1)
+position = Vector2(0, -8)
+texture = SubResource("PlaceholderTexture2D_sprite")
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=841042722]
+position = Vector2(0, 5)
+shape = SubResource("RectangleShape2D_col")
+
+[node name="InteractionRaycast" type="RayCast2D" parent="Player" unique_id=1930757807]
+target_position = Vector2(0, 16)
+collision_mask = 2
+
+[node name="TileHighlight" type="Sprite2D" parent="Player" unique_id=671825477]
+modulate = Color(1, 1, 1, 0.3)
+texture = SubResource("PlaceholderTexture2D_highlight")
+
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=672823207]
+limit_left = 0
+limit_top = 0
+limit_right = 400
+limit_bottom = 320
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="DayNight" type="CanvasModulate" parent="." unique_id=132462906]
+script = ExtResource("4_yjsnk")
+
+[node name="HUD" parent="." unique_id=820912832 instance=ExtResource("5_aysqi")]
+
+[node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=800394171]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 20.0
+grow_horizontal = 2
+theme_override_constants/margin_left = 4
+theme_override_constants/margin_top = 2
+theme_override_constants/margin_right = 4
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HUD/MarginContainer" unique_id=1512320606]
+layout_mode = 2
+
+[node name="TimeLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer" unique_id=26028857]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "第1天 06:00"
+
+[node name="RealmLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer" unique_id=1592005521]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 10
+text = "炼气 0/200"
+horizontal_alignment = 1
+
+[node name="GoldLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer" unique_id=159641398]
+layout_mode = 2
+size_flags_horizontal = 10
+theme_override_font_sizes/font_size = 10
+text = "灵石:100"
+horizontal_alignment = 2
+
+[node name="SaveIndicator" type="Label" parent="HUD" unique_id=1311475586]
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -50.0
+offset_top = 14.0
+offset_right = -4.0
+offset_bottom = 26.0
+theme_override_colors/font_color = Color(0.7, 0.9, 0.7, 1)
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 2
+
+[node name="ZoneLabel" parent="." unique_id=663283688 instance=ExtResource("6_l5e5a")]
+
+[node name="CenterContainer" type="CenterContainer" parent="ZoneLabel" unique_id=2130616046]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Label" type="Label" parent="ZoneLabel/CenterContainer" unique_id=1509735290]
+layout_mode = 2
+theme_override_font_sizes/font_size = 12
+horizontal_alignment = 1
+
+[node name="HintContainer" type="MarginContainer" parent="ZoneLabel" unique_id=2048931410]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="HintLabel" type="Label" parent="ZoneLabel/HintContainer" unique_id=146758958]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.9, 0.85, 0.6, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="DialogBox" parent="." unique_id=1157537427 instance=ExtResource("7_ode0k")]
+
+[node name="Panel" type="PanelContainer" parent="DialogBox" unique_id=997620423]
+visible = false
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -40.0
+grow_horizontal = 2
+grow_vertical = 0
+
+[node name="MarginContainer" type="MarginContainer" parent="DialogBox/Panel" unique_id=1067988590]
+layout_mode = 2
+theme_override_constants/margin_left = 6
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 6
+theme_override_constants/margin_bottom = 4
+
+[node name="RichTextLabel" type="RichTextLabel" parent="DialogBox/Panel/MarginContainer" unique_id=1057050596]
+layout_mode = 2
+theme_override_font_sizes/normal_font_size = 10
+fit_content = true
+
+[node name="PauseMenu" parent="." unique_id=1503583025 instance=ExtResource("8_5ip26")]
+
+[node name="Panel" type="PanelContainer" parent="PauseMenu" unique_id=1659859498]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -40.0
+offset_top = -30.0
+offset_right = 40.0
+offset_bottom = 30.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu/Panel" unique_id=194181993]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="ContinueBtn" type="Button" parent="PauseMenu/Panel/VBoxContainer" unique_id=482461426]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "继续"
+
+[node name="SaveBtn" type="Button" parent="PauseMenu/Panel/VBoxContainer" unique_id=1616301641]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "保存"
+
+[node name="QuitBtn" type="Button" parent="PauseMenu/Panel/VBoxContainer" unique_id=743647675]
+layout_mode = 2
+theme_override_font_sizes/font_size = 10
+text = "退出"
+
+[node name="HotbarUI" parent="." unique_id=1113651449 instance=ExtResource("9_t8e0w")]
+
+[node name="MarginContainer" type="MarginContainer" parent="HotbarUI" unique_id=2043770168]
+anchors_preset = 12
+anchor_top = 1.0
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = -28.0
+grow_horizontal = 2
+grow_vertical = 0
+theme_override_constants/margin_bottom = 2
+
+[node name="ItemName" type="Label" parent="HotbarUI/MarginContainer" unique_id=553193260]
+layout_mode = 2
+theme_override_colors/font_color = Color(1, 0.95, 0.7, 1)
+theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
+theme_override_constants/shadow_offset_x = 1
+theme_override_constants/shadow_offset_y = 1
+theme_override_font_sizes/font_size = 8
+horizontal_alignment = 1
+
+[node name="HBoxContainer" type="HBoxContainer" parent="HotbarUI/MarginContainer" unique_id=866017969]
+layout_mode = 2
+theme_override_constants/separation = 2
+alignment = 1
+
+[node name="DaySummary" parent="." unique_id=193649666 instance=ExtResource("10_c4x3u")]
+
+[node name="Panel" type="PanelContainer" parent="DaySummary" unique_id=2092388368]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -80.0
+offset_top = -50.0
+offset_right = 80.0
+offset_bottom = 50.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="MarginContainer" type="MarginContainer" parent="DaySummary/Panel" unique_id=289146665]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 6
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 6
+
+[node name="VBoxContainer" type="VBoxContainer" parent="DaySummary/Panel/MarginContainer" unique_id=1357447219]
+layout_mode = 2
+theme_override_constants/separation = 4
+
+[node name="SummaryLabel" type="RichTextLabel" parent="DaySummary/Panel/MarginContainer/VBoxContainer" unique_id=674731549]
+layout_mode = 2
+size_flags_vertical = 3
+theme_override_font_sizes/normal_font_size = 9
+bbcode_enabled = true
+fit_content = true
+
+[node name="ContinueBtn" type="Button" parent="DaySummary/Panel/MarginContainer/VBoxContainer" unique_id=1062492548]
+layout_mode = 2
+theme_override_font_sizes/font_size = 9
+text = "进入下一天"
+
+[node name="FloatingText" type="Node2D" parent="." unique_id=1222896583]
+script = ExtResource("11_etj8c")
