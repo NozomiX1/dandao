@@ -4,6 +4,7 @@ signal level_up(level_name: String)
 signal exp_changed(amount: int)
 
 var realms: Array = []
+@warning_ignore("shadowed_global_identifier")
 var exp: int = 0
 var level: int = 0
 

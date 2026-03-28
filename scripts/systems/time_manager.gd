@@ -78,6 +78,7 @@ func get_season_day() -> int:
 	return ((day - 1) % 7) + 1
 
 func get_year() -> int:
+	@warning_ignore("integer_division")
 	return ((day - 1) / 28) + 1
 
 func advance_to_next_day() -> void:
