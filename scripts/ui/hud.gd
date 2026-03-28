@@ -25,6 +25,8 @@ func _ready() -> void:
 	TimeManager.season_changed.connect(_on_season_changed)
 	save_indicator.modulate.a = 0.0
 	_update()
+	EventBus.quest_accepted.connect(func(_id: String): _update_quests())
+	EventBus.quest_completed.connect(func(_id: String): _update_quests())
 
 func _on_time_changed(_h: int, _m: int) -> void:
 	_update_time()
@@ -35,7 +37,7 @@ func _on_gold_changed(_amount: int) -> void:
 
 func _update() -> void:
 	_update_time()
-	_update_gold()
+	_update_quests()
 	_update_realm()
 
 func _update_time() -> void:
@@ -44,7 +46,14 @@ func _update_time() -> void:
 	time_label.add_theme_color_override("font_color", color)
 
 func _update_gold() -> void:
-	gold_label.text = "灵石:%d" % Inventory.gold
+	_update_quests()
+
+func _update_quests() -> void:
+	var count := QuestManager.active_quests.size()
+	if count > 0:
+		gold_label.text = "灵石:%d 任务:%d" % [Inventory.gold, count]
+	else:
+		gold_label.text = "灵石:%d" % Inventory.gold
 
 func _update_realm() -> void:
 	var threshold := CultivationManager.get_next_threshold()
