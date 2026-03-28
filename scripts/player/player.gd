@@ -32,7 +32,7 @@ func _ready() -> void:
 		position = Vector2(player_data["x"], player_data["y"])
 	TimeManager.season_changed.connect(_on_season_changed)
 
-func _physics_process(delta: float) -> void:
+func _physics_process(_delta: float) -> void:
 	var input := Vector2.ZERO
 	input.x = Input.get_axis("move_left", "move_right")
 	input.y = Input.get_axis("move_up", "move_down")
@@ -63,6 +63,7 @@ func get_faced_tile() -> Vector2i:
 
 func _update_tile_highlight() -> void:
 	var tile := get_faced_tile()
+	@warning_ignore("integer_division")
 	tile_highlight.global_position = Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE + TILE_SIZE / 2)
 	tile_highlight.modulate = _get_highlight_color(tile)
 
@@ -127,6 +128,7 @@ func _use_hotbar_item() -> void:
 				EventBus.material_shop_requested.emit()
 				return
 
+	@warning_ignore("integer_division")
 	var tile_world := Vector2(tile.x * TILE_SIZE + TILE_SIZE / 2, tile.y * TILE_SIZE)
 	match item_id:
 		"hoe":
@@ -186,7 +188,7 @@ func _show_water_fail(tile: Vector2i, tile_world: Vector2) -> void:
 		if tile_data.get("watered_today", false):
 			EventBus.show_floating_text.emit("今天浇过了", tile_world, FAIL_COLOR)
 
-func _show_plant_fail(tile: Vector2i, tile_world: Vector2, item_id: String, result: int) -> void:
+func _show_plant_fail(_tile: Vector2i, tile_world: Vector2, _item_id: String, result: int) -> void:
 	match result:
 		FarmManager.PlantResult.WRONG_STATE:
 			EventBus.show_floating_text.emit("需要先耕地", tile_world, FAIL_COLOR)
@@ -203,9 +205,9 @@ func _on_season_changed(season: String) -> void:
 		"autumn": Color(1.0, 0.6, 0.0),
 		"winter": Color(0.26, 0.65, 0.96)
 	}
-	var name: String = season_names.get(season, "")
+	var season_label: String = season_names.get(season, "")
 	var color: Color = season_colors.get(season, Color.WHITE)
-	EventBus.show_floating_text.emit("— %s —" % name, position - Vector2(0, 24), color)
+	EventBus.show_floating_text.emit("— %s —" % season_label, position - Vector2(0, 24), color)
 
 func _collect_nearby_gatherable() -> void:
 	var gatherables := get_tree().get_nodes_in_group("gatherable")

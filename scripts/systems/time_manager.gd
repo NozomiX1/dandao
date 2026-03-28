@@ -19,10 +19,10 @@ var paused: bool = false
 
 var _accumulated: float = 0.0
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if paused:
 		return
-	_accumulated += delta * MINUTES_PER_REAL_SECOND
+	_accumulated += _delta * MINUTES_PER_REAL_SECOND
 	while _accumulated >= 1.0:
 		_accumulated -= 1.0
 		_advance_minute()

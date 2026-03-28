@@ -20,7 +20,7 @@ func _ready() -> void:
 	for pos in FarmManager.tiles:
 		_on_tile_updated(pos, FarmManager.tiles[pos])
 
-func _process(delta: float) -> void:
+func _process(_delta: float) -> void:
 	if _mature_tiles.is_empty():
 		return
 	var pulse := lerpf(PULSE_MIN, PULSE_MAX, (sin(Time.get_ticks_msec() * 0.001 * PULSE_SPEED) + 1.0) / 2.0)
@@ -52,6 +52,7 @@ func _ensure_sprite(pos: Vector2i) -> void:
 	var tex := PlaceholderTexture2D.new()
 	tex.size = Vector2(TILE_SIZE, TILE_SIZE)
 	spr.texture = tex
+	@warning_ignore("integer_division")
 	spr.position = Vector2(pos.x * TILE_SIZE + TILE_SIZE / 2, pos.y * TILE_SIZE + TILE_SIZE / 2)
 	add_child(spr)
 	_sprites[pos] = spr
