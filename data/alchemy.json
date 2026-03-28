@@ -1,0 +1,8 @@
+{
+  "proficiency_levels": [
+    {"name": "初学", "required": 0, "bonus": 0},
+    {"name": "小成", "required": 5, "bonus": 1},
+    {"name": "大成", "required": 15, "bonus": 2},
+    {"name": "登峰", "required": 30, "bonus": 3}
+  ]
+}
