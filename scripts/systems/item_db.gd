@@ -65,3 +65,21 @@ func get_elixir_sale_price(recipe_id: String, quality: int) -> int:
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var base: int = recipe.get("base_sale", 0)
 	return int(base * QUALITY_MULTIPLIERS[clampi(quality, 0, 3)])
+
+func is_wild_only(herb_id: String) -> bool:
+	var herb := get_herb(herb_id)
+	return herb.get("wild_only", false)
+
+func get_common_herb_ids() -> Array:
+	var result: Array = []
+	for herb_id in herbs:
+		if not herbs[herb_id].get("wild_only", false):
+			result.append(herb_id)
+	return result
+
+func get_rare_herb_ids() -> Array:
+	var result: Array = []
+	for herb_id in herbs:
+		if herbs[herb_id].get("wild_only", false):
+			result.append(herb_id)
+	return result
