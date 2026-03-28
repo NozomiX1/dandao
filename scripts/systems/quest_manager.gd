@@ -170,7 +170,7 @@ func _grant_reward(reward: Dictionary) -> void:
 		"spirit_stones":
 			Inventory.add_gold(int(rvalue))
 		"recipe_unlock":
-			AlchemyManager.discover(str(rvalue))
+			AlchemyManager.unlock_recipe(str(rvalue))
 		"farm_expand":
 			_expand_farm(int(rvalue))
 
