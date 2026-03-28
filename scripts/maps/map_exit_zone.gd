@@ -12,7 +12,7 @@ func _ready() -> void:
 func _on_body_entered(body: Node2D) -> void:
 	if body.is_in_group("player"):
 		if target_scene != "":
-			GameManager.change_scene(target_scene, target_spawn)
+			GameManager.call_deferred("change_scene", target_scene, target_spawn)
 
 func _draw_visual() -> void:
 	for child in get_children():
