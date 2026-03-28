@@ -9,3 +9,4 @@ signal herb_shop_requested
 signal meditate_requested
 signal show_floating_text(text: String, world_pos: Vector2, color: Color)
 signal game_saved
+signal herb_collected(herb_id: String, quality: String)
