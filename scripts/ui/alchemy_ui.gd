@@ -120,10 +120,14 @@ func _on_fire_finished(fire_modifier: int) -> void:
 	Hotbar.add_to_hotbar(elixir_key)
 	EventBus.action_performed.emit("brew", Vector2i.ZERO)
 	var is_new := AlchemyManager.discover(recipe_id)
+	var prof_level_up := AlchemyManager.add_proficiency(recipe_id)
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var quality_name := ItemDB.get_quality_name(quality)
 	if is_new:
 		_set_result("新丹方！%s(%s)" % [recipe.get("name", ""), quality_name], Color(1, 0.9, 0.3))
+	elif prof_level_up >= 0:
+		var prof_name := AlchemyManager.get_proficiency_name(recipe_id)
+		_set_result("丹术精进：%s！%s(%s)" % [prof_name, recipe.get("name", ""), quality_name], Color(0.6, 0.9, 1.0))
 	else:
 		_set_result("炼成 %s(%s)" % [recipe.get("name", ""), quality_name], Color(0.4, 1, 0.5))
 	var player := get_tree().get_first_node_in_group("player")
@@ -149,22 +153,23 @@ func _update_recipe_book() -> void:
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	recipe_list.add_child(title)
 	for recipe_id in AlchemyManager.recipes:
+		if not AlchemyManager.is_recipe_unlocked(recipe_id):
+			continue
+		var recipe := AlchemyManager.get_recipe(recipe_id)
+		var mats: Array = recipe["materials"]
+		var herb_a := ItemDB.get_herb(mats[0])
+		var herb_b := ItemDB.get_herb(mats[1])
+		var prof_name := AlchemyManager.get_proficiency_name(recipe_id)
+		var btn := Button.new()
 		if AlchemyManager.is_discovered(recipe_id):
-			var recipe := AlchemyManager.get_recipe(recipe_id)
-			var mats: Array = recipe["materials"]
-			var herb_a := ItemDB.get_herb(mats[0])
-			var herb_b := ItemDB.get_herb(mats[1])
-			var btn := Button.new()
-			btn.text = "%s = %s + %s" % [recipe.get("name", ""), herb_a.get("name", ""), herb_b.get("name", "")]
-			btn.add_theme_font_size_override("font_size", 8)
-			var rid: String = recipe_id
-			btn.pressed.connect(func(): _auto_fill_recipe(rid))
-			recipe_list.add_child(btn)
+			btn.text = "%s [%s] = %s + %s" % [recipe.get("name", ""), prof_name, herb_a.get("name", ""), herb_b.get("name", "")]
 		else:
-			var label := Label.new()
-			label.text = "???"
-			label.add_theme_font_size_override("font_size", 8)
-			recipe_list.add_child(label)
+			btn.text = "%s [%s] = ??? + ???" % [recipe.get("name", ""), prof_name]
+		btn.add_theme_font_size_override("font_size", 8)
+		var rid: String = recipe_id
+		if AlchemyManager.is_discovered(recipe_id):
+			btn.pressed.connect(func(): _auto_fill_recipe(rid))
+		recipe_list.add_child(btn)
 
 func _auto_fill_recipe(recipe_id: String) -> void:
 	var recipe := AlchemyManager.get_recipe(recipe_id)
