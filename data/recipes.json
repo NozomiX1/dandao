@@ -38,5 +38,50 @@
     "base_sale": 160,
     "fire_targets": [0.45, 0.75],
     "effect": {"type": "cultivation", "base_exp": 55}
+  },
+  "ningshen": {
+    "name": "凝神丹",
+    "materials": ["zi_lingzhi", "yuehua"],
+    "element_relation": "synergy",
+    "base_sale": 300,
+    "fire_targets": [0.42, 0.62],
+    "effect": {"type": "cultivation", "base_exp": 100},
+    "locked": true
+  },
+  "lieyan": {
+    "name": "烈焰丹",
+    "materials": ["jiuyang", "chiyan"],
+    "element_relation": "synergy",
+    "base_sale": 350,
+    "fire_targets": [0.48, 0.68],
+    "effect": {"type": "cultivation", "base_exp": 120},
+    "locked": true
+  },
+  "xuanbing": {
+    "name": "玄冰丹",
+    "materials": ["hanbinglian", "jinfeng"],
+    "element_relation": "clash",
+    "base_sale": 320,
+    "fire_targets": [0.50, 0.72],
+    "effect": {"type": "cultivation", "base_exp": 100},
+    "locked": true
+  },
+  "tiandi": {
+    "name": "天地丹",
+    "materials": ["zi_lingzhi", "jiuyang"],
+    "element_relation": "clash",
+    "base_sale": 500,
+    "fire_targets": [0.52, 0.70],
+    "effect": {"type": "cultivation", "base_exp": 150},
+    "locked": true
+  },
+  "guiyuan": {
+    "name": "归元丹",
+    "materials": ["hanbinglian", "houtu"],
+    "element_relation": "synergy",
+    "base_sale": 280,
+    "fire_targets": [0.40, 0.60],
+    "effect": {"type": "cultivation", "base_exp": 95},
+    "locked": true
   }
 }
