@@ -1,0 +1,113 @@
+extends Node
+
+signal items_refreshed
+
+var active_items: Dictionary = {}  # "x,y" -> {herb_id: String, quality: String}
+var collected_today: Array = []
+
+const SPAWN_MIN: int = 4
+const SPAWN_MAX: int = 6
+const RARE_CHANCE: float = 0.3
+
+const QUALITY_WEIGHTS := {
+	"common": 0.50,
+	"good": 0.30,
+	"superior": 0.15,
+	"supreme": 0.05,
+}
+
+func _ready() -> void:
+	TimeManager.day_changed.connect(_on_day_changed)
+
+func refresh(candidate_positions: Array) -> void:
+	active_items.clear()
+	collected_today.clear()
+	var positions := candidate_positions.duplicate()
+	positions.shuffle()
+	var count := randi_range(SPAWN_MIN, SPAWN_MAX)
+	var current_season := TimeManager.get_season()
+	for i in range(mini(count, positions.size())):
+		var pos: Vector2 = positions[i]
+		var key := _pos_key(pos)
+		var roll := randf()
+		var herb_id: String
+		var quality: String
+		if roll < RARE_CHANCE:
+			herb_id = _random_rare_herb(current_season)
+			if herb_id == "":
+				herb_id = _random_common_herb()
+				quality = _random_quality()
+			else:
+				quality = "good"
+		else:
+			herb_id = _random_common_herb()
+			quality = _random_quality()
+		active_items[key] = {"herb_id": herb_id, "quality": quality}
+	items_refreshed.emit()
+
+func collect(pos: Vector2) -> Dictionary:
+	var key := _pos_key(pos)
+	if not active_items.has(key):
+		return {}
+	var item: Dictionary = active_items[key]
+	active_items.erase(key)
+	collected_today.append(key)
+	var quality_index := _quality_name_to_index(item.quality)
+	Inventory.add_herb(item.herb_id, quality_index)
+	EventBus.herb_collected.emit(item.herb_id, item.quality)
+	return item
+
+func has_item_at(pos: Vector2) -> bool:
+	return active_items.has(_pos_key(pos))
+
+func get_item_at(pos: Vector2) -> Dictionary:
+	return active_items.get(_pos_key(pos), {})
+
+func _random_common_herb() -> String:
+	var ids := ItemDB.get_common_herb_ids()
+	return ids[randi() % ids.size()]
+
+func _random_rare_herb(season: String) -> String:
+	var ids := ItemDB.get_rare_herb_ids()
+	var in_season: Array = []
+	for herb_id in ids:
+		var herb := ItemDB.get_herb(herb_id)
+		var seasons: Array = herb.get("seasons", [])
+		if seasons.has(season):
+			in_season.append(herb_id)
+	if in_season.is_empty():
+		return ""
+	return in_season[randi() % in_season.size()]
+
+func _random_quality() -> String:
+	var roll := randf()
+	var cumulative := 0.0
+	for q in QUALITY_WEIGHTS:
+		cumulative += QUALITY_WEIGHTS[q]
+		if roll <= cumulative:
+			return q
+	return "common"
+
+func _quality_name_to_index(quality_name: String) -> int:
+	match quality_name:
+		"common": return 0
+		"good": return 1
+		"superior": return 2
+		"supreme": return 3
+		_: return 0
+
+func _pos_key(pos: Vector2) -> String:
+	return "%d,%d" % [int(pos.x), int(pos.y)]
+
+func _on_day_changed(_day: int) -> void:
+	pass
+
+func get_save_data() -> Dictionary:
+	return {
+		"active_items": active_items.duplicate(true),
+		"collected_today": collected_today.duplicate(),
+	}
+
+func load_save_data(data: Dictionary) -> void:
+	active_items = data.get("active_items", {})
+	collected_today = data.get("collected_today", [])

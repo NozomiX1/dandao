@@ -28,6 +28,7 @@ Hotbar="*res://scripts/systems/hotbar.gd"
 FarmManager="*res://scripts/systems/farm_manager.gd"
 AlchemyManager="*res://scripts/systems/alchemy_manager.gd"
 CultivationManager="*res://scripts/systems/cultivation_manager.gd"
+WildernessManager="*res://scripts/systems/wilderness_manager.gd"
 
 [display]
 
