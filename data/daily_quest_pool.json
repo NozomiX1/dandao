@@ -1,0 +1,25 @@
+[
+  {
+    "type": "deliver_herb",
+    "herb_pool": ["qingzhi", "chiyan", "yuehua", "houtu", "jinfeng"],
+    "count_range": [2, 5],
+    "min_quality": 0,
+    "reward_range": [30, 80],
+    "description_template": "交付{count}株{herb_name}（{quality}以上）"
+  },
+  {
+    "type": "deliver_elixir",
+    "recipe_pool": ["peiyuan", "cuihuo", "shengxi", "runze", "gutu"],
+    "count_range": [1, 3],
+    "min_quality": 0,
+    "reward_range": [50, 100],
+    "description_template": "交付{count}颗{elixir_name}（{quality}以上）"
+  },
+  {
+    "type": "gather_rare",
+    "herb_pool": ["zi_lingzhi", "hanbinglian", "jiuyang"],
+    "count_range": [1, 2],
+    "reward_range": [60, 100],
+    "description_template": "采集{count}株{herb_name}"
+  }
+]

@@ -1,0 +1,7 @@
+[
+  {"recipe_id": "ningshen", "price": 500, "required_realm": 0},
+  {"recipe_id": "lieyan", "price": 600, "required_realm": 1},
+  {"recipe_id": "xuanbing", "price": 550, "required_realm": 0},
+  {"recipe_id": "tiandi", "price": 1000, "required_realm": 2},
+  {"recipe_id": "guiyuan", "price": 450, "required_realm": 0}
+]

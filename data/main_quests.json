@@ -1,0 +1,54 @@
+[
+  {
+    "id": "main_01",
+    "description": "炼出一颗良品以上的培元丹",
+    "type": "deliver_elixir",
+    "target": "peiyuan",
+    "min_quality": 1,
+    "count": 1,
+    "reward": {"type": "farm_expand", "value": 2},
+    "dialog_before": "年轻人，先证明你的炼丹之术吧。",
+    "dialog_after": "不错，你有几分天赋。"
+  },
+  {
+    "id": "main_02",
+    "description": "达到筑基境界",
+    "type": "reach_realm",
+    "target_realm": 1,
+    "count": 1,
+    "reward": {"type": "recipe_unlock", "value": "ningshen"},
+    "dialog_before": "修为尚浅，需勤加修炼。",
+    "dialog_after": "筑基有成，可学更高深的丹方。"
+  },
+  {
+    "id": "main_03",
+    "description": "采集3株紫灵芝",
+    "type": "gather_herb",
+    "target": "zi_lingzhi",
+    "count": 3,
+    "reward": {"type": "spirit_stones", "value": 500},
+    "dialog_before": "灵山之中有奇草，可愿为老夫寻来？",
+    "dialog_after": "好，这是你的报酬。"
+  },
+  {
+    "id": "main_04",
+    "description": "炼出一颗上品淬火丹",
+    "type": "deliver_elixir",
+    "target": "cuihuo",
+    "min_quality": 2,
+    "count": 1,
+    "reward": {"type": "farm_expand", "value": 2},
+    "dialog_before": "丹道之路，贵在精纯。",
+    "dialog_after": "精纯之丹，难得一见。"
+  },
+  {
+    "id": "main_05",
+    "description": "达到金丹境界",
+    "type": "reach_realm",
+    "target_realm": 2,
+    "count": 1,
+    "reward": {"type": "recipe_unlock", "value": "tiandi"},
+    "dialog_before": "金丹大道，方为正途。",
+    "dialog_after": "金丹已成，天地丹方传你。"
+  }
+]
