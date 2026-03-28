@@ -15,14 +15,6 @@
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(16, 320)
 
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_sprite"]
-size = Vector2(14, 16)
-
-[sub_resource type="RectangleShape2D" id="RectangleShape2D_col"]
-size = Vector2(14, 6)
-
-[sub_resource type="PlaceholderTexture2D" id="PlaceholderTexture2D_highlight"]
-size = Vector2(16, 16)
 
 [node name="Wilderness" type="Node2D" unique_id=494050471]
 script = ExtResource("1_xe0g2")
@@ -108,24 +100,7 @@ shape = SubResource("RectangleShape2D_exit")
 [node name="Player" parent="." unique_id=487046392 instance=ExtResource("3_5528b")]
 position = Vector2(200, 160)
 
-[node name="Sprite2D" type="Sprite2D" parent="Player" unique_id=1403166783]
-modulate = Color(0.2, 0.6, 0.9, 1)
-position = Vector2(0, -8)
-texture = SubResource("PlaceholderTexture2D_sprite")
-
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Player" unique_id=841042722]
-position = Vector2(0, 5)
-shape = SubResource("RectangleShape2D_col")
-
-[node name="InteractionRaycast" type="RayCast2D" parent="Player" unique_id=1930757807]
-target_position = Vector2(0, 16)
-collision_mask = 2
-
-[node name="TileHighlight" type="Sprite2D" parent="Player" unique_id=671825477]
-modulate = Color(1, 1, 1, 0.3)
-texture = SubResource("PlaceholderTexture2D_highlight")
-
-[node name="Camera2D" type="Camera2D" parent="Player" unique_id=672823207]
+[node name="Camera2D" type="Camera2D" parent="Player"]
 limit_left = 0
 limit_top = 0
 limit_right = 400
@@ -136,206 +111,17 @@ position_smoothing_speed = 8.0
 [node name="DayNight" type="CanvasModulate" parent="." unique_id=132462906]
 script = ExtResource("4_yjsnk")
 
-[node name="HUD" parent="." unique_id=820912832 instance=ExtResource("5_aysqi")]
+[node name="HUD" parent="." instance=ExtResource("5_aysqi")]
 
-[node name="MarginContainer" type="MarginContainer" parent="HUD" unique_id=800394171]
-anchors_preset = 10
-anchor_right = 1.0
-offset_bottom = 20.0
-grow_horizontal = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 4
+[node name="ZoneLabel" parent="." instance=ExtResource("6_l5e5a")]
 
-[node name="HBoxContainer" type="HBoxContainer" parent="HUD/MarginContainer" unique_id=1512320606]
-layout_mode = 2
+[node name="DialogBox" parent="." instance=ExtResource("7_ode0k")]
 
-[node name="TimeLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer" unique_id=26028857]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "第1天 06:00"
+[node name="PauseMenu" parent="." instance=ExtResource("8_5ip26")]
 
-[node name="RealmLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer" unique_id=1592005521]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
-text = "炼气 0/200"
-horizontal_alignment = 1
+[node name="HotbarUI" parent="." instance=ExtResource("9_t8e0w")]
 
-[node name="GoldLabel" type="Label" parent="HUD/MarginContainer/HBoxContainer" unique_id=159641398]
-layout_mode = 2
-size_flags_horizontal = 10
-theme_override_font_sizes/font_size = 10
-text = "灵石:100"
-horizontal_alignment = 2
+[node name="DaySummary" parent="." instance=ExtResource("10_c4x3u")]
 
-[node name="SaveIndicator" type="Label" parent="HUD" unique_id=1311475586]
-anchors_preset = 1
-anchor_left = 1.0
-anchor_right = 1.0
-offset_left = -50.0
-offset_top = 14.0
-offset_right = -4.0
-offset_bottom = 26.0
-theme_override_colors/font_color = Color(0.7, 0.9, 0.7, 1)
-theme_override_font_sizes/font_size = 8
-horizontal_alignment = 2
-
-[node name="ZoneLabel" parent="." unique_id=663283688 instance=ExtResource("6_l5e5a")]
-
-[node name="CenterContainer" type="CenterContainer" parent="ZoneLabel" unique_id=2130616046]
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="Label" type="Label" parent="ZoneLabel/CenterContainer" unique_id=1509735290]
-layout_mode = 2
-theme_override_font_sizes/font_size = 12
-horizontal_alignment = 1
-
-[node name="HintContainer" type="MarginContainer" parent="ZoneLabel" unique_id=2048931410]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -40.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="HintLabel" type="Label" parent="ZoneLabel/HintContainer" unique_id=146758958]
-layout_mode = 2
-theme_override_colors/font_color = Color(0.9, 0.85, 0.6, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 8
-horizontal_alignment = 1
-
-[node name="DialogBox" parent="." unique_id=1157537427 instance=ExtResource("7_ode0k")]
-
-[node name="Panel" type="PanelContainer" parent="DialogBox" unique_id=997620423]
-visible = false
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -40.0
-grow_horizontal = 2
-grow_vertical = 0
-
-[node name="MarginContainer" type="MarginContainer" parent="DialogBox/Panel" unique_id=1067988590]
-layout_mode = 2
-theme_override_constants/margin_left = 6
-theme_override_constants/margin_top = 4
-theme_override_constants/margin_right = 6
-theme_override_constants/margin_bottom = 4
-
-[node name="RichTextLabel" type="RichTextLabel" parent="DialogBox/Panel/MarginContainer" unique_id=1057050596]
-layout_mode = 2
-theme_override_font_sizes/normal_font_size = 10
-fit_content = true
-
-[node name="PauseMenu" parent="." unique_id=1503583025 instance=ExtResource("8_5ip26")]
-
-[node name="Panel" type="PanelContainer" parent="PauseMenu" unique_id=1659859498]
-visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -40.0
-offset_top = -30.0
-offset_right = 40.0
-offset_bottom = 30.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="VBoxContainer" type="VBoxContainer" parent="PauseMenu/Panel" unique_id=194181993]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="ContinueBtn" type="Button" parent="PauseMenu/Panel/VBoxContainer" unique_id=482461426]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "继续"
-
-[node name="SaveBtn" type="Button" parent="PauseMenu/Panel/VBoxContainer" unique_id=1616301641]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "保存"
-
-[node name="QuitBtn" type="Button" parent="PauseMenu/Panel/VBoxContainer" unique_id=743647675]
-layout_mode = 2
-theme_override_font_sizes/font_size = 10
-text = "退出"
-
-[node name="HotbarUI" parent="." unique_id=1113651449 instance=ExtResource("9_t8e0w")]
-
-[node name="MarginContainer" type="MarginContainer" parent="HotbarUI" unique_id=2043770168]
-anchors_preset = 12
-anchor_top = 1.0
-anchor_right = 1.0
-anchor_bottom = 1.0
-offset_top = -28.0
-grow_horizontal = 2
-grow_vertical = 0
-theme_override_constants/margin_bottom = 2
-
-[node name="ItemName" type="Label" parent="HotbarUI/MarginContainer" unique_id=553193260]
-layout_mode = 2
-theme_override_colors/font_color = Color(1, 0.95, 0.7, 1)
-theme_override_colors/font_shadow_color = Color(0, 0, 0, 0.7)
-theme_override_constants/shadow_offset_x = 1
-theme_override_constants/shadow_offset_y = 1
-theme_override_font_sizes/font_size = 8
-horizontal_alignment = 1
-
-[node name="HBoxContainer" type="HBoxContainer" parent="HotbarUI/MarginContainer" unique_id=866017969]
-layout_mode = 2
-theme_override_constants/separation = 2
-alignment = 1
-
-[node name="DaySummary" parent="." unique_id=193649666 instance=ExtResource("10_c4x3u")]
-
-[node name="Panel" type="PanelContainer" parent="DaySummary" unique_id=2092388368]
-visible = false
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -80.0
-offset_top = -50.0
-offset_right = 80.0
-offset_bottom = 50.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="MarginContainer" type="MarginContainer" parent="DaySummary/Panel" unique_id=289146665]
-layout_mode = 2
-theme_override_constants/margin_left = 8
-theme_override_constants/margin_top = 6
-theme_override_constants/margin_right = 8
-theme_override_constants/margin_bottom = 6
-
-[node name="VBoxContainer" type="VBoxContainer" parent="DaySummary/Panel/MarginContainer" unique_id=1357447219]
-layout_mode = 2
-theme_override_constants/separation = 4
-
-[node name="SummaryLabel" type="RichTextLabel" parent="DaySummary/Panel/MarginContainer/VBoxContainer" unique_id=674731549]
-layout_mode = 2
-size_flags_vertical = 3
-theme_override_font_sizes/normal_font_size = 9
-bbcode_enabled = true
-fit_content = true
-
-[node name="ContinueBtn" type="Button" parent="DaySummary/Panel/MarginContainer/VBoxContainer" unique_id=1062492548]
-layout_mode = 2
-theme_override_font_sizes/font_size = 9
-text = "进入下一天"
-
-[node name="FloatingText" type="Node2D" parent="." unique_id=1222896583]
+[node name="FloatingText" type="Node2D" parent="."]
 script = ExtResource("11_etj8c")
