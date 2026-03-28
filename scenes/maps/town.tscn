@@ -1,0 +1,132 @@
+[gd_scene format=3 uid="uid://basnr3t010l8w"]
+
+[ext_resource type="Script" uid="uid://cadnm38tj0138" path="res://scripts/maps/town.gd" id="1_x7wfv"]
+[ext_resource type="Script" uid="uid://tdlh07e1rviu" path="res://scripts/maps/zone_area.gd" id="2_bvu33"]
+[ext_resource type="Script" uid="uid://bcqkwqdage38c" path="res://scripts/maps/map_exit_zone.gd" id="3_7gg8p"]
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="4_x6bcg"]
+[ext_resource type="Script" uid="uid://leuovek3sc23" path="res://scripts/maps/day_night.gd" id="5_xfk0o"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="6_450ml"]
+[ext_resource type="PackedScene" path="res://scenes/ui/zone_label.tscn" id="7_8j2wx"]
+[ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="8_wmf2w"]
+[ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="9_unevg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/hotbar.tscn" id="10_roqgt"]
+[ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="11_5xo2k"]
+[ext_resource type="PackedScene" path="res://scenes/ui/quest_board.tscn" id="12_jy0mg"]
+[ext_resource type="PackedScene" path="res://scenes/ui/elder.tscn" id="13_a63ma"]
+[ext_resource type="PackedScene" path="res://scenes/ui/recipe_shop.tscn" id="14_welgv"]
+[ext_resource type="PackedScene" path="res://scenes/ui/material_shop.tscn" id="15_d6b7i"]
+[ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="16_q3uym"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
+size = Vector2(48, 48)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_board"]
+size = Vector2(48, 32)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
+size = Vector2(16, 320)
+
+[node name="Town" type="Node2D"]
+script = ExtResource("1_x7wfv")
+
+[node name="Background" type="ColorRect" parent="."]
+offset_right = 480.0
+offset_bottom = 320.0
+color = Color(0.16, 0.12, 0.1, 1)
+
+[node name="Zones" type="Node2D" parent="."]
+
+[node name="RecipeMerchant" type="Area2D" parent="Zones"]
+position = Vector2(120, 100)
+collision_layer = 0
+script = ExtResource("2_bvu33")
+zone_name = "方老"
+zone_color = Color(0.6, 0.5, 0.2, 0.45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/RecipeMerchant"]
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="QuestBoard" type="Area2D" parent="Zones"]
+position = Vector2(240, 80)
+collision_layer = 0
+script = ExtResource("2_bvu33")
+zone_name = "悬赏榜"
+zone_color = Color(0.7, 0.3, 0.3, 0.45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/QuestBoard"]
+shape = SubResource("RectangleShape2D_board")
+
+[node name="Elder" type="Area2D" parent="Zones"]
+position = Vector2(360, 100)
+collision_layer = 0
+script = ExtResource("2_bvu33")
+zone_name = "无名道人"
+zone_color = Color(0.4, 0.3, 0.6, 0.45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Elder"]
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="MaterialMerchant" type="Area2D" parent="Zones"]
+position = Vector2(240, 220)
+collision_layer = 0
+script = ExtResource("2_bvu33")
+zone_name = "药婆"
+zone_color = Color(0.5, 0.4, 0.6, 0.45)
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/MaterialMerchant"]
+shape = SubResource("RectangleShape2D_npc")
+
+[node name="Spawns" type="Node2D" parent="." groups=["spawns"]]
+
+[node name="spawn_from_homestead" type="Marker2D" parent="Spawns"]
+position = Vector2(24, 160)
+
+[node name="ExitToHomestead" type="Area2D" parent="."]
+position = Vector2(-8, 160)
+collision_layer = 0
+collision_mask = 1
+script = ExtResource("3_7gg8p")
+target_scene = "res://scenes/maps/homestead.tscn"
+target_spawn = "spawn_from_town"
+label_text = "回家"
+label_direction = "←"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToHomestead"]
+shape = SubResource("RectangleShape2D_exit")
+
+[node name="Player" parent="." instance=ExtResource("4_x6bcg")]
+position = Vector2(100, 160)
+
+[node name="Camera2D" type="Camera2D" parent="Player"]
+limit_left = 0
+limit_top = 0
+limit_right = 480
+limit_bottom = 320
+position_smoothing_enabled = true
+position_smoothing_speed = 8.0
+
+[node name="DayNight" type="CanvasModulate" parent="."]
+script = ExtResource("5_xfk0o")
+
+[node name="HUD" parent="." instance=ExtResource("6_450ml")]
+
+[node name="ZoneLabel" parent="." instance=ExtResource("7_8j2wx")]
+
+[node name="DialogBox" parent="." instance=ExtResource("8_wmf2w")]
+
+[node name="PauseMenu" parent="." instance=ExtResource("9_unevg")]
+
+[node name="HotbarUI" parent="." instance=ExtResource("10_roqgt")]
+
+[node name="DaySummary" parent="." instance=ExtResource("11_5xo2k")]
+
+[node name="QuestBoardUI" parent="." instance=ExtResource("12_jy0mg")]
+
+[node name="ElderUI" parent="." instance=ExtResource("13_a63ma")]
+
+[node name="RecipeShopUI" parent="." instance=ExtResource("14_welgv")]
+
+[node name="MaterialShopUI" parent="." instance=ExtResource("15_d6b7i")]
+
+[node name="FloatingText" type="Node2D" parent="."]
+script = ExtResource("16_q3uym")
