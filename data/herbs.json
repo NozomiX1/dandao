@@ -54,5 +54,32 @@
     "seed_cost": 25,
     "base_sale": 50,
     "seasons": ["autumn"]
+  },
+  "zi_lingzhi": {
+    "name": "紫灵芝",
+    "element": "wood",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 80,
+    "seasons": ["spring", "summer"],
+    "wild_only": true
+  },
+  "hanbinglian": {
+    "name": "寒冰莲",
+    "element": "water",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 90,
+    "seasons": ["autumn", "winter"],
+    "wild_only": true
+  },
+  "jiuyang": {
+    "name": "九阳草",
+    "element": "fire",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 100,
+    "seasons": ["summer"],
+    "wild_only": true
   }
 }
