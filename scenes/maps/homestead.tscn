@@ -1,22 +1,24 @@
-[gd_scene format=3]
+[gd_scene format=3 uid="uid://ssr2xxps68nl"]
 
+[ext_resource type="Script" uid="uid://df2p5w3qtwif5" path="res://scripts/maps/homestead.gd" id="1_oo8s2"]
 [ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
-[ext_resource type="Script" path="res://scripts/maps/zone_area.gd" id="2_zone"]
+[ext_resource type="Script" uid="uid://tdlh07e1rviu" path="res://scripts/maps/zone_area.gd" id="2_zone"]
 [ext_resource type="TileSet" path="res://assets/tilesets/homestead/placeholder_tileset.tres" id="3_tileset"]
-[ext_resource type="Script" path="res://scripts/maps/day_night.gd" id="4_daynight"]
+[ext_resource type="Script" uid="uid://leuovek3sc23" path="res://scripts/maps/day_night.gd" id="4_daynight"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hud.tscn" id="5_hud"]
 [ext_resource type="PackedScene" path="res://scenes/ui/zone_label.tscn" id="6_zonelabel"]
 [ext_resource type="PackedScene" path="res://scenes/ui/dialog_box.tscn" id="7_dialog"]
 [ext_resource type="PackedScene" path="res://scenes/ui/pause_menu.tscn" id="8_pause"]
 [ext_resource type="PackedScene" path="res://scenes/ui/hotbar.tscn" id="9_hotbar"]
-[ext_resource type="Script" path="res://scripts/maps/farm_tiles.gd" id="10_farmtiles"]
-[ext_resource type="Script" path="res://scripts/maps/exit_zone.gd" id="11_exit"]
+[ext_resource type="Script" uid="uid://ds55hgmrgti0" path="res://scripts/maps/farm_tiles.gd" id="10_farmtiles"]
+[ext_resource type="Script" uid="uid://dl5ogqa2ba1wj" path="res://scripts/maps/exit_zone.gd" id="11_exit"]
 [ext_resource type="PackedScene" path="res://scenes/ui/market.tscn" id="12_market"]
 [ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="13_summary"]
 [ext_resource type="PackedScene" path="res://scenes/ui/alchemy.tscn" id="14_alchemy"]
 [ext_resource type="PackedScene" path="res://scenes/ui/herb_shop.tscn" id="15_herbshop"]
-[ext_resource type="Script" path="res://scripts/ui/floating_text.gd" id="16_floattext"]
+[ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="16_floattext"]
 [ext_resource type="PackedScene" path="res://scenes/ui/meditate.tscn" id="17_meditate"]
+[ext_resource type="Script" uid="uid://bcqkwqdage38c" path="res://scripts/maps/map_exit_zone.gd" id="18_2dlsw"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -33,106 +35,127 @@ size = Vector2(48, 48)
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(320, 16)
 
-[node name="Homestead" type="Node2D"]
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_wilderness_exit"]
+size = Vector2(16, 320)
 
-[node name="Background" type="ColorRect" parent="."]
-position = Vector2(-80, -40)
-size = Vector2(640, 400)
-color = Color(0.25, 0.3, 0.2, 1.0)
+[node name="Homestead" type="Node2D" unique_id=1533145842]
+script = ExtResource("1_oo8s2")
 
-[node name="Ground" type="TileMapLayer" parent="."]
+[node name="Background" type="ColorRect" parent="." unique_id=299536559]
+offset_left = -80.0
+offset_top = -40.0
+offset_right = 560.0
+offset_bottom = 360.0
+color = Color(0.25, 0.3, 0.2, 1)
+
+[node name="Ground" type="TileMapLayer" parent="." unique_id=885952108]
 tile_set = ExtResource("3_tileset")
 
-[node name="Walls" type="TileMapLayer" parent="."]
+[node name="Walls" type="TileMapLayer" parent="." unique_id=369720225]
 tile_set = ExtResource("3_tileset")
 
-[node name="FarmTiles" type="Node2D" parent="."]
+[node name="FarmTiles" type="Node2D" parent="." unique_id=1375379008]
 script = ExtResource("10_farmtiles")
 
-[node name="Zones" type="Node2D" parent="."]
+[node name="Zones" type="Node2D" parent="." unique_id=1552909032]
 
-[node name="HerbGarden" type="Area2D" parent="Zones" groups=["herb_garden"]]
+[node name="HerbGarden" type="Area2D" parent="Zones" unique_id=849054873 groups=["herb_garden"]]
 position = Vector2(80, 200)
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "药田"
 zone_color = Color(0.2, 0.55, 0.2, 0.45)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/HerbGarden"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/HerbGarden" unique_id=1821288027]
 shape = SubResource("RectangleShape2D_herb")
 
-[node name="AlchemyRoom" type="Area2D" parent="Zones"]
+[node name="AlchemyRoom" type="Area2D" parent="Zones" unique_id=786826769]
 position = Vector2(240, 80)
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "丹房"
 zone_color = Color(0.6, 0.3, 0.1, 0.45)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/AlchemyRoom"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/AlchemyRoom" unique_id=255465071]
 shape = SubResource("RectangleShape2D_alchemy")
 
-[node name="Shop" type="Area2D" parent="Zones"]
+[node name="Shop" type="Area2D" parent="Zones" unique_id=149345418]
 position = Vector2(400, 80)
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "药铺"
 zone_color = Color(0.5, 0.4, 0.6, 0.45)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Shop"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Shop" unique_id=1346763050]
 shape = SubResource("RectangleShape2D_shop")
 
-[node name="Bedroom" type="Area2D" parent="Zones"]
+[node name="Bedroom" type="Area2D" parent="Zones" unique_id=1962584065]
 position = Vector2(240, 200)
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("2_zone")
 zone_name = "卧房"
 zone_color = Color(0.3, 0.3, 0.6, 0.45)
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Bedroom"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Bedroom" unique_id=1583495719]
 shape = SubResource("RectangleShape2D_bedroom")
 
-[node name="ExitZone" type="Area2D" parent="."]
+[node name="ExitZone" type="Area2D" parent="." unique_id=2068374467]
 position = Vector2(240, 300)
 collision_layer = 0
-collision_mask = 1
 script = ExtResource("11_exit")
 
-[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitZone"]
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitZone" unique_id=1581827192]
 shape = SubResource("RectangleShape2D_exit")
 
-[node name="Player" parent="." instance=ExtResource("1_player")]
+[node name="Player" parent="." unique_id=569949865 instance=ExtResource("1_player")]
 position = Vector2(240, 160)
 
-[node name="Camera2D" type="Camera2D" parent="Player"]
+[node name="Camera2D" type="Camera2D" parent="Player" unique_id=1735453991]
 position_smoothing_enabled = true
 position_smoothing_speed = 8.0
 
-[node name="DayNight" type="CanvasModulate" parent="."]
+[node name="DayNight" type="CanvasModulate" parent="." unique_id=1178232264]
 script = ExtResource("4_daynight")
 
-[node name="HUD" parent="." instance=ExtResource("5_hud")]
+[node name="HUD" parent="." unique_id=703590148 instance=ExtResource("5_hud")]
 
-[node name="ZoneLabel" parent="." instance=ExtResource("6_zonelabel")]
+[node name="ZoneLabel" parent="." unique_id=1488005939 instance=ExtResource("6_zonelabel")]
 
-[node name="DialogBox" parent="." instance=ExtResource("7_dialog")]
+[node name="DialogBox" parent="." unique_id=1355824480 instance=ExtResource("7_dialog")]
 
-[node name="PauseMenu" parent="." instance=ExtResource("8_pause")]
+[node name="PauseMenu" parent="." unique_id=665264258 instance=ExtResource("8_pause")]
 
-[node name="HotbarUI" parent="." instance=ExtResource("9_hotbar")]
+[node name="HotbarUI" parent="." unique_id=950014114 instance=ExtResource("9_hotbar")]
 
-[node name="Market" parent="." instance=ExtResource("12_market")]
+[node name="Market" parent="." unique_id=523097989 instance=ExtResource("12_market")]
 
-[node name="DaySummary" parent="." instance=ExtResource("13_summary")]
+[node name="DaySummary" parent="." unique_id=547945549 instance=ExtResource("13_summary")]
 
-[node name="Alchemy" parent="." instance=ExtResource("14_alchemy")]
+[node name="Alchemy" parent="." unique_id=942434633 instance=ExtResource("14_alchemy")]
 
-[node name="HerbShop" parent="." instance=ExtResource("15_herbshop")]
+[node name="HerbShop" parent="." unique_id=907650606 instance=ExtResource("15_herbshop")]
 
-[node name="Meditate" parent="." instance=ExtResource("17_meditate")]
+[node name="Meditate" parent="." unique_id=267598616 instance=ExtResource("17_meditate")]
 
-[node name="FloatingText" type="Node2D" parent="."]
+[node name="FloatingText" type="Node2D" parent="." unique_id=1185799029]
 script = ExtResource("16_floattext")
+
+[node name="Spawns" type="Node2D" parent="." unique_id=1045331176 groups=["spawns"]]
+
+[node name="spawn_from_wilderness" type="Marker2D" parent="Spawns" unique_id=915442839]
+position = Vector2(-48, 160)
+
+[node name="spawn_from_town" type="Marker2D" parent="Spawns" unique_id=1321672675]
+position = Vector2(528, 160)
+
+[node name="ExitToWilderness" type="Area2D" parent="." unique_id=1116278245]
+position = Vector2(-72, 160)
+collision_layer = 0
+script = ExtResource("18_2dlsw")
+target_scene = "res://scenes/maps/wilderness.tscn"
+target_spawn = "spawn_from_homestead"
+label_text = "灵山"
+label_direction = "←"
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToWilderness" unique_id=918749185]
+shape = SubResource("RectangleShape2D_wilderness_exit")
