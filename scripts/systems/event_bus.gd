@@ -32,3 +32,5 @@ signal material_shop_requested
 signal quest_accepted(quest_id: String)
 @warning_ignore("unused_signal")
 signal quest_completed(quest_id: String)
+@warning_ignore("unused_signal")
+signal recipe_unlocked(recipe_id: String)

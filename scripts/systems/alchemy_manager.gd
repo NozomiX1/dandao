@@ -64,6 +64,7 @@ func is_recipe_unlocked(recipe_id: String) -> bool:
 func unlock_recipe(recipe_id: String) -> void:
 	if recipe_id not in unlocked_recipes:
 		unlocked_recipes.append(recipe_id)
+		EventBus.recipe_unlocked.emit(recipe_id)
 
 func add_proficiency(recipe_id: String) -> int:
 	proficiency[recipe_id] = proficiency.get(recipe_id, 0) + 1
