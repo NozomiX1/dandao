@@ -13,6 +13,7 @@ func save_game() -> void:
 		"alchemy": AlchemyManager.get_save_data(),
 		"cultivation": CultivationManager.get_save_data(),
 		"wilderness": WildernessManager.get_save_data(),
+		"quests": QuestManager.get_save_data(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data, "\t"))
