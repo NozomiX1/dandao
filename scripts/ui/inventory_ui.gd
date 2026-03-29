@@ -1,5 +1,11 @@
 extends CanvasLayer
 
+const BEAST_ITEM_NAMES := {
+	"beast_lingtu_fur": "灵兔毛",
+	"beast_huoque_feather": "火雀羽",
+	"beast_hangui_shell": "龟甲片",
+}
+
 @onready var panel: PanelContainer = $Panel
 @onready var item_list: VBoxContainer = $Panel/MarginContainer/VBoxContainer/ScrollContainer/ItemList
 @onready var close_btn: Button = $Panel/MarginContainer/VBoxContainer/CloseBtn
@@ -54,9 +60,23 @@ func _refresh() -> void:
 			var count: int = Inventory.get_count(item_id)
 			_add_row("%s (%s)" % [recipe.get("name", parts[1]), quality_name], "x%d" % count)
 
-	if not others.is_empty():
+	var beast_mats: Array = []
+	var misc: Array = []
+	for item_id in others:
+		if item_id.begins_with("beast_"):
+			beast_mats.append(item_id)
+		else:
+			misc.append(item_id)
+
+	if not beast_mats.is_empty():
+		_add_header("— 灵兽材料 —")
+		for item_id in beast_mats:
+			var count: int = Inventory.get_count(item_id)
+			_add_row(_item_display_name(item_id), "x%d" % count)
+
+	if not misc.is_empty():
 		_add_header("— 工具/种子 —")
-		for item_id in others:
+		for item_id in misc:
 			var count: int = Inventory.get_count(item_id)
 			var display_name: String = item_id
 			if ItemDB.is_seed(item_id):
@@ -67,6 +87,9 @@ func _refresh() -> void:
 
 	if herbs.is_empty() and elixirs.is_empty() and others.is_empty():
 		_add_header("背包为空")
+
+func _item_display_name(item_id: String) -> String:
+	return BEAST_ITEM_NAMES.get(item_id, item_id)
 
 func _add_header(text: String) -> void:
 	var label := Label.new()
