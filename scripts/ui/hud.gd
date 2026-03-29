@@ -4,6 +4,7 @@ extends CanvasLayer
 @onready var realm_label: Label = $MarginContainer/HBoxContainer/RealmLabel
 @onready var gold_label: Label = $MarginContainer/HBoxContainer/GoldLabel
 @onready var save_indicator: Label = $SaveIndicator
+@onready var quest_tracker: Label = $QuestTracker
 
 const SEASON_COLORS := {
 	"spring": Color(0.54, 0.76, 0.29),
@@ -25,8 +26,9 @@ func _ready() -> void:
 	TimeManager.season_changed.connect(_on_season_changed)
 	save_indicator.modulate.a = 0.0
 	_update()
-	EventBus.quest_accepted.connect(func(_id: String): _update_quests())
-	EventBus.quest_completed.connect(func(_id: String): _update_quests())
+	EventBus.quest_accepted.connect(func(_id: String): _update_quests(); _update_quest_tracker())
+	EventBus.quest_completed.connect(func(_id: String): _update_quests(); _update_quest_tracker())
+	Inventory.inventory_changed.connect(_update_quest_tracker)
 
 func _on_time_changed(_h: int, _m: int) -> void:
 	_update_time()
@@ -39,6 +41,7 @@ func _update() -> void:
 	_update_time()
 	_update_quests()
 	_update_realm()
+	_update_quest_tracker()
 
 func _update_time() -> void:
 	time_label.text = TimeManager.get_time_string()
@@ -58,6 +61,16 @@ func _update_quests() -> void:
 func _update_realm() -> void:
 	var threshold := CultivationManager.get_next_threshold()
 	realm_label.text = "%s %d/%d" % [CultivationManager.get_level_name(), CultivationManager.exp, threshold]
+
+func _update_quest_tracker() -> void:
+	if QuestManager.active_quests.is_empty():
+		quest_tracker.text = ""
+		return
+	var quest: Dictionary = QuestManager.active_quests[0]
+	var progress := QuestManager.get_quest_progress(quest)
+	var count: int = int(quest.get("count", 1))
+	quest_tracker.text = "%s [%d/%d]" % [quest["description"], progress, count]
+	quest_tracker.add_theme_font_size_override("font_size", UIConfig.font_small)
 
 func _flash_gold() -> void:
 	if _gold_tween:
