@@ -49,7 +49,11 @@ func _show_summary() -> void:
 		elif tile["state"] == FarmManager.TileState.MATURE:
 			mature += 1
 
-	var text := "[center]第%d天结束[/center]\n\n" % TimeManager.day
+	var season_name := TimeManager.get_season_name()
+	var season_day := TimeManager.get_season_day()
+	var days_left := 7 - season_day
+	var text := "[center]第%d天结束[/center]\n" % TimeManager.day
+	text += "[center]%s·第%d天（还剩%d天）[/center]\n\n" % [season_name, season_day, days_left]
 	text += "种植中: %d 块\n" % planted
 	text += "已成熟: %d 块\n" % mature
 	if _harvests > 0:
