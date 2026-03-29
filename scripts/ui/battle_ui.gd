@@ -70,7 +70,7 @@ func _on_battle_over(victory: bool, rewards: Dictionary) -> void:
 		var text := "[color=#66ff77]战斗胜利！[/color]\n"
 		text += "+%d灵石  +%d修为\n" % [int(rewards.get("stones", 0)), int(rewards.get("exp", 0))]
 		for drop in rewards.get("items", []):
-			text += "获得 %s x%d\n" % [str(drop["item"]), int(drop["count"])]
+			text += "获得 %s x%d\n" % [_item_display_name(str(drop["item"])), int(drop["count"])]
 		result_label.text = text
 		result_btn.text = "继续"
 	else:
@@ -157,6 +157,22 @@ func _set_buttons_enabled(enabled: bool) -> void:
 	elixir_btn.disabled = not enabled
 	defend_btn.disabled = not enabled
 	flee_btn.disabled = not enabled
+
+const ITEM_NAMES := {
+	"beast_lingtu_fur": "灵兔毛",
+	"beast_huoque_feather": "火雀羽",
+	"beast_hangui_shell": "龟甲片",
+}
+
+func _item_display_name(item_id: String) -> String:
+	if ITEM_NAMES.has(item_id):
+		return ITEM_NAMES[item_id]
+	if item_id.begins_with("seed_"):
+		var herb_id := item_id.substr(5)
+		var herb := ItemDB.get_herb(herb_id)
+		if not herb.is_empty():
+			return herb.get("name", herb_id) + "种子"
+	return item_id
 
 func _element_name(element: String) -> String:
 	match element:
