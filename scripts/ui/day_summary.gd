@@ -8,6 +8,7 @@ var _gold_start: int = 0
 var _exp_start: int = 0
 var _harvests: int = 0
 var _brews: int = 0
+var _quests_completed: int = 0
 
 func _ready() -> void:
 	panel.visible = false
@@ -15,6 +16,7 @@ func _ready() -> void:
 	TimeManager.day_ending.connect(_show_summary)
 	TimeManager.day_changed.connect(_on_new_day)
 	EventBus.action_performed.connect(_on_action)
+	EventBus.quest_completed.connect(_on_quest_completed)
 	continue_btn.pressed.connect(_on_continue)
 	_gold_start = Inventory.gold
 	_exp_start = CultivationManager.exp
@@ -24,6 +26,10 @@ func _on_new_day(_day: int) -> void:
 	_exp_start = CultivationManager.exp
 	_harvests = 0
 	_brews = 0
+	_quests_completed = 0
+
+func _on_quest_completed(_quest_id: String) -> void:
+	_quests_completed += 1
 
 func _on_action(action: String, _tile: Vector2i) -> void:
 	if action == "harvest":
@@ -50,6 +56,11 @@ func _show_summary() -> void:
 		text += "今日收获: %d 次\n" % _harvests
 	if _brews > 0:
 		text += "今日炼丹: %d 次\n" % _brews
+	if _quests_completed > 0:
+		text += "完成任务: [color=#ffdd66]%d[/color] 个\n" % _quests_completed
+	var active_count := QuestManager.active_quests.size()
+	if active_count > 0:
+		text += "进行中任务: %d 个\n" % active_count
 	var exp_gained: int = CultivationManager.exp - _exp_start
 	if exp_gained > 0:
 		text += "修为: [color=#66bbff]+%d[/color]\n" % exp_gained

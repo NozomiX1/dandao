@@ -54,6 +54,7 @@ func collect(pos: Vector2) -> Dictionary:
 	collected_today.append(key)
 	var quality_index := _quality_name_to_index(item.quality)
 	Inventory.add_herb(item.herb_id, quality_index)
+	Hotbar.add_to_hotbar(item.herb_id + ":" + str(quality_index))
 	EventBus.herb_collected.emit(item.herb_id, item.quality)
 	return item
 

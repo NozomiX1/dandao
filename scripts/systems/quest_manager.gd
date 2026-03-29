@@ -14,6 +14,11 @@ func _ready() -> void:
 	TimeManager.day_changed.connect(_on_day_changed)
 	EventBus.herb_collected.connect(_on_herb_collected)
 	CultivationManager.level_up.connect(_on_level_up)
+	call_deferred("_ensure_daily_quests")
+
+func _ensure_daily_quests() -> void:
+	if daily_quests.is_empty():
+		refresh_daily_quests()
 
 func _load_data() -> void:
 	var f1 := FileAccess.open("res://data/daily_quest_pool.json", FileAccess.READ)
@@ -78,6 +83,14 @@ func accept_quest(quest_id: String) -> bool:
 			if quest["type"] == "gather_rare":
 				_gather_progress[quest_id] = 0
 			EventBus.quest_accepted.emit(quest_id)
+			return true
+	return false
+
+func abandon_quest(quest_id: String) -> bool:
+	for i in range(active_quests.size()):
+		if active_quests[i]["id"] == quest_id:
+			active_quests.remove_at(i)
+			_gather_progress.erase(quest_id)
 			return true
 	return false
 
@@ -266,3 +279,5 @@ func load_save_data(data: Dictionary) -> void:
 	active_quests = data.get("active_quests", [])
 	main_quest_index = data.get("main_quest_index", 0)
 	_gather_progress = data.get("gather_progress", {})
+	if daily_quests.is_empty():
+		refresh_daily_quests()

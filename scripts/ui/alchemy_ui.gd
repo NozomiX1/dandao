@@ -69,7 +69,7 @@ func _show_herb_picker(slot: String) -> void:
 			var herb := ItemDB.get_herb(herb_id)
 			var btn := Button.new()
 			btn.text = "%s(%s) x%d" % [herb.get("name", ""), ItemDB.get_quality_name(quality), count]
-			btn.add_theme_font_size_override("font_size", 8)
+			btn.add_theme_font_size_override("font_size", UIConfig.font_small)
 			btn.pressed.connect(func(): _pick_herb(herb_id, quality))
 			recipe_list.add_child(btn)
 
@@ -101,6 +101,9 @@ func _start_brew() -> void:
 		Inventory.remove_item(key_a)
 		Inventory.remove_item(key_b)
 		_set_result("炼丹失败…配方不对", Color(1, 0.4, 0.4))
+		var player := get_tree().get_first_node_in_group("player")
+		if player:
+			EventBus.show_floating_text.emit("炼丹失败！", player.position - Vector2(0, 16), Color(1, 0.4, 0.4))
 		_slot_a = ""
 		_slot_b = ""
 		_update_slots()
@@ -149,7 +152,7 @@ func _update_recipe_book() -> void:
 		child.queue_free()
 	var title := Label.new()
 	title.text = "— 丹方册 —"
-	title.add_theme_font_size_override("font_size", 9)
+	title.add_theme_font_size_override("font_size", UIConfig.font_normal)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	recipe_list.add_child(title)
 	for recipe_id in AlchemyManager.recipes:
@@ -165,7 +168,7 @@ func _update_recipe_book() -> void:
 			btn.text = "%s [%s] = %s + %s" % [recipe.get("name", ""), prof_name, herb_a.get("name", ""), herb_b.get("name", "")]
 		else:
 			btn.text = "%s [%s] = ??? + ???" % [recipe.get("name", ""), prof_name]
-		btn.add_theme_font_size_override("font_size", 8)
+		btn.add_theme_font_size_override("font_size", UIConfig.font_small)
 		var rid: String = recipe_id
 		if AlchemyManager.is_discovered(recipe_id):
 			btn.pressed.connect(func(): _auto_fill_recipe(rid))
