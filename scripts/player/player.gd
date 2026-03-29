@@ -105,6 +105,9 @@ func _use_hotbar_item() -> void:
 		if _current_zone.begins_with("采集:"):
 			_collect_nearby_gatherable()
 			return
+		if _current_zone.begins_with("灵兽:"):
+			_engage_nearby_beast()
+			return
 		match _current_zone:
 			"丹房":
 				EventBus.alchemy_requested.emit()
@@ -214,6 +217,13 @@ func _collect_nearby_gatherable() -> void:
 	for g in gatherables:
 		if g.has_method("interact") and position.distance_to(g.position) < 20.0:
 			g.interact()
+			return
+
+func _engage_nearby_beast() -> void:
+	var beasts := get_tree().get_nodes_in_group("beast")
+	for b in beasts:
+		if b.has_method("interact") and position.distance_to(b.position) < 24.0:
+			b.interact()
 			return
 
 func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
