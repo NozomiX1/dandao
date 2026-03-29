@@ -1,13 +1,19 @@
 extends Node
 
 signal items_refreshed
+signal beasts_refreshed
 
 var active_items: Dictionary = {}  # "x,y" -> {herb_id: String, quality: String}
 var collected_today: Array = []
+var active_beasts: Dictionary = {}  # "x,y" -> beast_id
+var defeated_today: Array = []
 
 const SPAWN_MIN: int = 4
 const SPAWN_MAX: int = 6
 const RARE_CHANCE: float = 0.3
+const BEAST_MIN: int = 1
+const BEAST_MAX: int = 3
+const BEAST_WEIGHTS := {"lingtu": 0.5, "huoque": 0.3, "hangui": 0.2}
 
 const QUALITY_WEIGHTS := {
 	"common": 0.50,
@@ -58,6 +64,34 @@ func collect(pos: Vector2) -> Dictionary:
 	EventBus.herb_collected.emit(item.herb_id, item.quality)
 	return item
 
+func refresh_beasts(candidate_positions: Array) -> void:
+	active_beasts.clear()
+	defeated_today.clear()
+	var positions := candidate_positions.duplicate()
+	positions.shuffle()
+	var count := randi_range(BEAST_MIN, BEAST_MAX)
+	for i in range(mini(count, positions.size())):
+		var pos: Vector2 = positions[i]
+		var key := _pos_key(pos)
+		if active_items.has(key):
+			continue
+		active_beasts[key] = _random_beast()
+	beasts_refreshed.emit()
+
+func _random_beast() -> String:
+	var roll := randf()
+	var cumulative := 0.0
+	for beast_id in BEAST_WEIGHTS:
+		cumulative += BEAST_WEIGHTS[beast_id]
+		if roll <= cumulative:
+			return beast_id
+	return "lingtu"
+
+func defeat_beast(pos: Vector2) -> void:
+	var key := _pos_key(pos)
+	active_beasts.erase(key)
+	defeated_today.append(key)
+
 func has_item_at(pos: Vector2) -> bool:
 	return active_items.has(_pos_key(pos))
 
@@ -107,8 +141,12 @@ func get_save_data() -> Dictionary:
 	return {
 		"active_items": active_items.duplicate(true),
 		"collected_today": collected_today.duplicate(),
+		"active_beasts": active_beasts.duplicate(true),
+		"defeated_today": defeated_today.duplicate(),
 	}
 
 func load_save_data(data: Dictionary) -> void:
 	active_items = data.get("active_items", {})
 	collected_today = data.get("collected_today", [])
+	active_beasts = data.get("active_beasts", {})
+	defeated_today = data.get("defeated_today", [])
