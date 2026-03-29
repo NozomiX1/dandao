@@ -21,7 +21,7 @@ func _draw_zone_visual() -> void:
 			# Zone name label
 			var label := Label.new()
 			label.text = zone_name
-			label.add_theme_font_size_override("font_size", 9)
+			label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 			label.add_theme_color_override("font_color", Color.WHITE)
 			label.position = child.position - shape.size / 2 + Vector2(2, 1)
 			add_child(label)

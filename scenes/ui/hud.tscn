@@ -9,31 +9,31 @@ script = ExtResource("1_hud")
 [node name="MarginContainer" type="MarginContainer" parent="."]
 anchors_preset = 10
 anchor_right = 1.0
-offset_bottom = 20.0
+offset_bottom = 40.0
 grow_horizontal = 2
-theme_override_constants/margin_left = 4
-theme_override_constants/margin_top = 2
-theme_override_constants/margin_right = 4
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 4
+theme_override_constants/margin_right = 8
 
 [node name="HBoxContainer" type="HBoxContainer" parent="MarginContainer"]
 layout_mode = 2
 
 [node name="TimeLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 layout_mode = 2
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 20
 text = "第1天 06:00"
 
 [node name="RealmLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 20
 text = "炼气 0/200"
 horizontal_alignment = 1
 
 [node name="GoldLabel" type="Label" parent="MarginContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 10
-theme_override_font_sizes/font_size = 10
+theme_override_font_sizes/font_size = 20
 text = "灵石:100"
 horizontal_alignment = 2
 
@@ -41,11 +41,11 @@ horizontal_alignment = 2
 anchors_preset = 1
 anchor_left = 1.0
 anchor_right = 1.0
-offset_left = -50.0
-offset_top = 14.0
-offset_right = -4.0
-offset_bottom = 26.0
-theme_override_font_sizes/font_size = 8
+offset_left = -100.0
+offset_top = 28.0
+offset_right = -8.0
+offset_bottom = 52.0
+theme_override_font_sizes/font_size = 16
 theme_override_colors/font_color = Color(0.7, 0.9, 0.7, 1)
 text = ""
 horizontal_alignment = 2

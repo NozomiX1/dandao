@@ -85,16 +85,16 @@ func _create_row(item_name: String, price_text: String, on_press: Callable) -> H
 	var row := HBoxContainer.new()
 	var name_label := Label.new()
 	name_label.text = item_name
-	name_label.add_theme_font_size_override("font_size", 9)
+	name_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 	name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(name_label)
 	var price_label := Label.new()
 	price_label.text = price_text
-	price_label.add_theme_font_size_override("font_size", 9)
+	price_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 	row.add_child(price_label)
 	var btn := Button.new()
 	btn.text = "购买" if _mode == "buy" else "出售"
-	btn.add_theme_font_size_override("font_size", 8)
+	btn.add_theme_font_size_override("font_size", UIConfig.font_small)
 	btn.pressed.connect(on_press)
 	row.add_child(btn)
 	return row

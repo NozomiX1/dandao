@@ -45,7 +45,7 @@ func _refresh() -> void:
 		var row := HBoxContainer.new()
 		var name_label := Label.new()
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.add_theme_font_size_override("font_size", 9)
+		name_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 
 		if owned:
 			name_label.text = "%s (已拥有)" % recipe_name
@@ -67,12 +67,12 @@ func _refresh() -> void:
 
 			var price_label := Label.new()
 			price_label.text = "%d灵石" % price
-			price_label.add_theme_font_size_override("font_size", 9)
+			price_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 			row.add_child(price_label)
 
 			var btn := Button.new()
 			btn.text = "购买"
-			btn.add_theme_font_size_override("font_size", 8)
+			btn.add_theme_font_size_override("font_size", UIConfig.font_small)
 			btn.disabled = Inventory.gold < price
 			var rid: String = recipe_id
 			var p: int = price

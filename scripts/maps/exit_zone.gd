@@ -19,7 +19,7 @@ func _draw_visual() -> void:
 			add_child(bg)
 			var label := Label.new()
 			label.text = "下山集市 ↓"
-			label.add_theme_font_size_override("font_size", 9)
+			label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 			label.add_theme_color_override("font_color", Color.WHITE)
 			label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			label.position = child.position - shape.size / 2 + Vector2(shape.size.x / 2 - 24, 1)

@@ -37,18 +37,18 @@ func _refresh() -> void:
 		var row := HBoxContainer.new()
 		var name_label := Label.new()
 		name_label.text = "%s (良品)" % herb_name
-		name_label.add_theme_font_size_override("font_size", 9)
+		name_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		row.add_child(name_label)
 
 		var price_label := Label.new()
 		price_label.text = "%d灵石" % price
-		price_label.add_theme_font_size_override("font_size", 9)
+		price_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
 		row.add_child(price_label)
 
 		var btn := Button.new()
 		btn.text = "购买"
-		btn.add_theme_font_size_override("font_size", 8)
+		btn.add_theme_font_size_override("font_size", UIConfig.font_small)
 		btn.disabled = Inventory.gold < price
 		var hid: String = herb_id
 		var p: int = price

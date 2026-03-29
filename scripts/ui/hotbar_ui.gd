@@ -44,14 +44,14 @@ func _build_slots() -> void:
 		label.name = "Label"
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		label.add_theme_font_size_override("font_size", 8)
+		label.add_theme_font_size_override("font_size", UIConfig.font_small)
 		slot.add_child(label)
 
 		# Key number hint (top-left corner)
 		var key_label := Label.new()
 		key_label.name = "KeyHint"
 		key_label.text = str(i + 1)
-		key_label.add_theme_font_size_override("font_size", 5)
+		key_label.add_theme_font_size_override("font_size", UIConfig.font_tiny)
 		key_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6, 0.5))
 		key_label.position = Vector2(1, -1)
 		key_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
