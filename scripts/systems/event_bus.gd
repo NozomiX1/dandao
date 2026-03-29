@@ -36,3 +36,7 @@ signal quest_completed(quest_id: String)
 signal recipe_unlocked(recipe_id: String)
 @warning_ignore("unused_signal")
 signal inventory_requested
+@warning_ignore("unused_signal")
+signal battle_requested(beast_id: String)
+@warning_ignore("unused_signal")
+signal battle_ended(victory: bool)
