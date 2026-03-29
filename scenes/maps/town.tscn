@@ -16,6 +16,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/recipe_shop.tscn" id="14_welgv"]
 [ext_resource type="PackedScene" path="res://scenes/ui/material_shop.tscn" id="15_d6b7i"]
 [ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="16_q3uym"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="17_inv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
 size = Vector2(48, 48)
@@ -127,6 +128,8 @@ script = ExtResource("5_xfk0o")
 [node name="RecipeShopUI" parent="." instance=ExtResource("14_welgv")]
 
 [node name="MaterialShopUI" parent="." instance=ExtResource("15_d6b7i")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("17_inv")]
 
 [node name="FloatingText" type="Node2D" parent="."]
 script = ExtResource("16_q3uym")

@@ -11,6 +11,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/hotbar.tscn" id="9_t8e0w"]
 [ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="10_c4x3u"]
 [ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="11_etj8c"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="12_inv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_exit"]
 size = Vector2(16, 320)
@@ -122,6 +123,8 @@ script = ExtResource("4_yjsnk")
 [node name="HotbarUI" parent="." instance=ExtResource("9_t8e0w")]
 
 [node name="DaySummary" parent="." instance=ExtResource("10_c4x3u")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("12_inv")]
 
 [node name="FloatingText" type="Node2D" parent="."]
 script = ExtResource("11_etj8c")

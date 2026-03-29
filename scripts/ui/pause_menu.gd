@@ -22,6 +22,10 @@ func _on_continue_pressed() -> void:
 func _on_save_pressed() -> void:
 	SaveManager.save_game()
 
+func _on_inventory_pressed() -> void:
+	_toggle_pause()
+	EventBus.inventory_requested.emit()
+
 func _on_quit_pressed() -> void:
 	SaveManager.save_game()
 	get_tree().quit()

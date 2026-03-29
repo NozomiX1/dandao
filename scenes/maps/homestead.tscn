@@ -19,6 +19,7 @@
 [ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="16_floattext"]
 [ext_resource type="PackedScene" path="res://scenes/ui/meditate.tscn" id="17_meditate"]
 [ext_resource type="Script" uid="uid://bcqkwqdage38c" path="res://scripts/maps/map_exit_zone.gd" id="18_2dlsw"]
+[ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="19_inv"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -139,6 +140,8 @@ script = ExtResource("4_daynight")
 [node name="HerbShop" parent="." unique_id=907650606 instance=ExtResource("15_herbshop")]
 
 [node name="Meditate" parent="." unique_id=267598616 instance=ExtResource("17_meditate")]
+
+[node name="InventoryUI" parent="." instance=ExtResource("19_inv")]
 
 [node name="FloatingText" type="Node2D" parent="." unique_id=1185799029]
 script = ExtResource("16_floattext")
