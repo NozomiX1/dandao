@@ -1,0 +1,182 @@
+extends Node
+
+signal turn_started(is_player: bool)
+signal action_resolved(text: String, color: Color)
+signal battle_over(victory: bool, rewards: Dictionary)
+
+enum State { IDLE, PLAYER_TURN, PLAYER_ACTION, ENEMY_TURN, ENEMY_ACTION, VICTORY, DEFEAT }
+
+var state: State = State.IDLE
+var beasts: Dictionary = {}
+
+var player_hp: int = 0
+var player_max_hp: int = 0
+var player_sp: int = 0
+var player_max_sp: int = 0
+var player_atk: int = 0
+var player_def: int = 0
+var player_defending: bool = false
+
+var enemy_id: String = ""
+var enemy_data: Dictionary = {}
+var enemy_hp: int = 0
+
+const ELEMENT_OVERCOME := {
+	"wood": "earth", "earth": "water", "water": "fire", "fire": "metal", "metal": "wood"
+}
+const FLEE_CHANCE := 0.6
+
+func _ready() -> void:
+	_load_data()
+
+func _load_data() -> void:
+	var file := FileAccess.open("res://data/beasts.json", FileAccess.READ)
+	beasts = JSON.parse_string(file.get_as_text())
+
+func get_beast(beast_id: String) -> Dictionary:
+	return beasts.get(beast_id, {})
+
+func start_battle(beast_id: String) -> void:
+	enemy_id = beast_id
+	enemy_data = beasts[beast_id]
+	enemy_hp = int(enemy_data["hp"])
+	_calc_player_stats()
+	state = State.PLAYER_TURN
+	turn_started.emit(true)
+
+func _calc_player_stats() -> void:
+	var realm: int = CultivationManager.level
+	player_max_hp = 100 + realm * 20
+	player_hp = player_max_hp
+	player_max_sp = 50 + realm * 10
+	player_sp = player_max_sp
+	player_atk = 10 + realm * 3
+	player_def = 5 + realm * 2
+	player_defending = false
+
+func player_attack() -> void:
+	if state != State.PLAYER_TURN:
+		return
+	state = State.PLAYER_ACTION
+	var atk := player_atk
+	if player_sp >= 10:
+		player_sp -= 10
+	else:
+		atk = int(player_atk * 0.5)
+	var damage := maxi(atk - int(enemy_data["def"]), 1)
+	enemy_hp -= damage
+	var text := "攻击！造成 %d 伤害" % damage
+	if player_sp < 10:
+		text += "（灵力不足，威力减半）"
+	action_resolved.emit(text, Color(1, 0.9, 0.5))
+	_check_enemy_dead()
+
+func player_defend() -> void:
+	if state != State.PLAYER_TURN:
+		return
+	state = State.PLAYER_ACTION
+	player_defending = true
+	player_sp = mini(player_sp + 5, player_max_sp)
+	action_resolved.emit("防御姿态！恢复5灵力", Color(0.5, 0.8, 1.0))
+	_start_enemy_turn()
+
+func player_use_elixir(item_id: String) -> void:
+	if state != State.PLAYER_TURN:
+		return
+	if not Inventory.has_item(item_id):
+		return
+	state = State.PLAYER_ACTION
+	Inventory.remove_item(item_id)
+	var parts: PackedStringArray = item_id.split(":")
+	var recipe_id: String = parts[1]
+	var quality := int(parts[2])
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var effect: Dictionary = recipe.get("effect", {})
+	var base_exp: int = int(effect.get("base_exp", 0))
+	var multipliers := [0.5, 0.75, 1.0, 1.5]
+	var heal := int(base_exp * multipliers[clampi(quality, 0, 3)])
+	player_hp = mini(player_hp + heal, player_max_hp)
+	var recipe_name: String = recipe.get("name", recipe_id)
+	action_resolved.emit("服用%s！恢复 %d 生命" % [recipe_name, heal], Color(0.5, 1.0, 0.5))
+	_start_enemy_turn()
+
+func player_flee() -> void:
+	if state != State.PLAYER_TURN:
+		return
+	state = State.PLAYER_ACTION
+	if randf() < FLEE_CHANCE:
+		action_resolved.emit("逃跑成功！", Color(0.8, 0.8, 0.8))
+		state = State.IDLE
+		battle_over.emit(false, {})
+		EventBus.battle_ended.emit(false)
+	else:
+		action_resolved.emit("逃跑失败！", Color(1.0, 0.5, 0.5))
+		_start_enemy_turn()
+
+func _check_enemy_dead() -> void:
+	if enemy_hp <= 0:
+		enemy_hp = 0
+		state = State.VICTORY
+		var rewards := _calc_rewards()
+		_grant_rewards(rewards)
+		battle_over.emit(true, rewards)
+		EventBus.battle_ended.emit(true)
+	else:
+		_start_enemy_turn()
+
+func _start_enemy_turn() -> void:
+	state = State.ENEMY_TURN
+	turn_started.emit(false)
+
+func enemy_act() -> void:
+	if state != State.ENEMY_TURN:
+		return
+	state = State.ENEMY_ACTION
+	var enemy_atk: int = int(enemy_data["atk"])
+	var damage := maxi(enemy_atk - player_def, 1)
+	if player_defending:
+		damage = int(damage * 0.5)
+		player_defending = false
+	player_hp -= damage
+	var beast_name: String = enemy_data.get("name", enemy_id)
+	action_resolved.emit("%s 攻击！受到 %d 伤害" % [beast_name, damage], Color(1.0, 0.4, 0.4))
+	if player_hp <= 0:
+		player_hp = 0
+		state = State.DEFEAT
+		battle_over.emit(false, {})
+		EventBus.battle_ended.emit(false)
+	else:
+		state = State.PLAYER_TURN
+		turn_started.emit(true)
+
+func _calc_rewards() -> Dictionary:
+	var rewards := {"items": [], "stones": 0, "exp": 0}
+	rewards["exp"] = int(enemy_data.get("exp", 0))
+	rewards["stones"] = randi_range(int(enemy_data.get("stones_min", 0)), int(enemy_data.get("stones_max", 0)))
+	var drops: Array = enemy_data.get("drops", [])
+	for drop in drops:
+		if randf() <= float(drop.get("chance", 0)):
+			var count := randi_range(int(drop.get("count_min", 1)), int(drop.get("count_max", 1)))
+			rewards["items"].append({"item": drop["item"], "count": count})
+	return rewards
+
+func _grant_rewards(rewards: Dictionary) -> void:
+	Inventory.add_gold(int(rewards["stones"]))
+	CultivationManager.add_exp(int(rewards["exp"]))
+	for drop in rewards["items"]:
+		var item_id: String = drop["item"]
+		var count: int = drop["count"]
+		if item_id.begins_with("seed_"):
+			Inventory.add_item(item_id, count)
+			Hotbar.add_to_hotbar(item_id)
+		else:
+			Inventory.add_item(item_id, count)
+
+func apply_defeat_penalty() -> void:
+	var total := WildernessManager.collected_today.size()
+	var to_remove := int(ceil(total * 0.5))
+	var shuffled := WildernessManager.collected_today.duplicate()
+	shuffled.shuffle()
+	for i in range(mini(to_remove, shuffled.size())):
+		pass
+	WildernessManager.collected_today.resize(total - to_remove)
