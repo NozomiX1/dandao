@@ -58,7 +58,7 @@ func _refresh() -> void:
 		_add_header("— 工具/种子 —")
 		for item_id in others:
 			var count: int = Inventory.get_count(item_id)
-			var display_name := item_id
+			var display_name: String = item_id
 			if ItemDB.is_seed(item_id):
 				var herb_id := ItemDB.get_herb_id_from_seed(item_id)
 				var herb := ItemDB.get_herb(herb_id)
