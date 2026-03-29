@@ -1,0 +1,44 @@
+{
+  "lingtu": {
+    "name": "碧眼灵兔",
+    "element": "wood",
+    "hp": 40,
+    "atk": 8,
+    "def": 3,
+    "drops": [
+      {"item": "beast_lingtu_fur", "chance": 1.0, "count_min": 1, "count_max": 2},
+      {"item": "seed_qingzhi", "chance": 0.2, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 15,
+    "stones_min": 10,
+    "stones_max": 25
+  },
+  "huoque": {
+    "name": "赤翎火雀",
+    "element": "fire",
+    "hp": 55,
+    "atk": 12,
+    "def": 4,
+    "drops": [
+      {"item": "beast_huoque_feather", "chance": 1.0, "count_min": 1, "count_max": 2},
+      {"item": "seed_chiyan", "chance": 0.15, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 25,
+    "stones_min": 20,
+    "stones_max": 40
+  },
+  "hangui": {
+    "name": "寒铁甲龟",
+    "element": "water",
+    "hp": 70,
+    "atk": 7,
+    "def": 8,
+    "drops": [
+      {"item": "beast_hangui_shell", "chance": 1.0, "count_min": 1, "count_max": 1},
+      {"item": "seed_yuehua", "chance": 0.15, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 30,
+    "stones_min": 25,
+    "stones_max": 50
+  }
+}
