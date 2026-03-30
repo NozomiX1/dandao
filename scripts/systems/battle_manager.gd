@@ -16,6 +16,10 @@ var player_max_sp: int = 0
 var player_atk: int = 0
 var player_def: int = 0
 var player_defending: bool = false
+var atk_buff: int = 0
+var atk_buff_turns: int = 0
+var def_buff: int = 0
+var def_buff_turns: int = 0
 
 var enemy_id: String = ""
 var enemy_data: Dictionary = {}
@@ -41,6 +45,10 @@ func start_battle(beast_id: String) -> void:
 	enemy_data = beasts[beast_id]
 	enemy_hp = int(enemy_data["hp"])
 	_calc_player_stats()
+	atk_buff = 0
+	atk_buff_turns = 0
+	def_buff = 0
+	def_buff_turns = 0
 	state = State.PLAYER_TURN
 	turn_started.emit(true)
 
@@ -58,7 +66,7 @@ func player_attack() -> void:
 	if state != State.PLAYER_TURN:
 		return
 	state = State.PLAYER_ACTION
-	var atk := player_atk
+	var atk := player_atk + atk_buff
 	if player_sp >= 10:
 		player_sp -= 10
 	else:
@@ -92,12 +100,30 @@ func player_use_elixir(item_id: String) -> void:
 	var quality := int(parts[2])
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var effect: Dictionary = recipe.get("effect", {})
-	var base_exp: int = int(effect.get("base_exp", 0))
-	var multipliers := [0.5, 0.75, 1.0, 1.5]
-	var heal := int(base_exp * multipliers[clampi(quality, 0, 3)])
-	player_hp = mini(player_hp + heal, player_max_hp)
+	var effect_type: String = effect.get("type", "cultivation")
 	var recipe_name: String = recipe.get("name", recipe_id)
-	action_resolved.emit("服用%s！恢复 %d 生命" % [recipe_name, heal], Color(0.5, 1.0, 0.5))
+	var quality_mult := [0.5, 0.75, 1.0, 1.5]
+	var mult: float = quality_mult[clampi(quality, 0, 3)]
+
+	match effect_type:
+		"heal":
+			var amount := int(int(effect.get("amount", 0)) * mult)
+			player_hp = mini(player_hp + amount, player_max_hp)
+			action_resolved.emit("服用%s！恢复 %d 生命" % [recipe_name, amount], Color(0.5, 1.0, 0.5))
+		"atk_buff":
+			atk_buff = int(int(effect.get("amount", 0)) * mult)
+			atk_buff_turns = int(effect.get("turns", 3))
+			action_resolved.emit("服用%s！攻击力 +%d（%d回合）" % [recipe_name, atk_buff, atk_buff_turns], Color(1.0, 0.8, 0.3))
+		"def_buff":
+			def_buff = int(int(effect.get("amount", 0)) * mult)
+			def_buff_turns = int(effect.get("turns", 3))
+			action_resolved.emit("服用%s！防御力 +%d（%d回合）" % [recipe_name, def_buff, def_buff_turns], Color(0.3, 0.8, 1.0))
+		_:
+			# cultivation elixirs used in battle -> heal based on base_exp
+			var base_exp: int = int(effect.get("base_exp", 0))
+			var heal := int(base_exp * mult)
+			player_hp = mini(player_hp + heal, player_max_hp)
+			action_resolved.emit("服用%s！恢复 %d 生命" % [recipe_name, heal], Color(0.5, 1.0, 0.5))
 	_start_enemy_turn()
 
 func player_flee() -> void:
@@ -133,13 +159,14 @@ func enemy_act() -> void:
 		return
 	state = State.ENEMY_ACTION
 	var enemy_atk: int = int(enemy_data["atk"])
-	var damage := maxi(enemy_atk - player_def, 1)
+	var damage := maxi(enemy_atk - (player_def + def_buff), 1)
 	if player_defending:
 		damage = int(damage * 0.5)
 		player_defending = false
 	player_hp -= damage
 	var beast_name: String = enemy_data.get("name", enemy_id)
 	action_resolved.emit("%s 攻击！受到 %d 伤害" % [beast_name, damage], Color(1.0, 0.4, 0.4))
+	_tick_buffs()
 	if player_hp <= 0:
 		player_hp = 0
 		state = State.DEFEAT
@@ -148,6 +175,18 @@ func enemy_act() -> void:
 	else:
 		state = State.PLAYER_TURN
 		turn_started.emit(true)
+
+func _tick_buffs() -> void:
+	if atk_buff_turns > 0:
+		atk_buff_turns -= 1
+		if atk_buff_turns <= 0:
+			atk_buff = 0
+			action_resolved.emit("攻击增幅消退", Color(0.6, 0.6, 0.6))
+	if def_buff_turns > 0:
+		def_buff_turns -= 1
+		if def_buff_turns <= 0:
+			def_buff = 0
+			action_resolved.emit("防御增幅消退", Color(0.6, 0.6, 0.6))
 
 func _calc_rewards() -> Dictionary:
 	var rewards := {"items": [], "stones": 0, "exp": 0}
