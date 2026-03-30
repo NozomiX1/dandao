@@ -36,6 +36,7 @@ func enter_realm(realm_id: String) -> void:
 	spring_used = false
 	battle_occurred = false
 	realm_active = true
+	EventBus.realm_entered.emit(realm_id)
 	advance_floor()
 
 func advance_floor() -> void:
@@ -125,6 +126,7 @@ func _add_to_realm_loot(item_id: String, count: int) -> void:
 func retreat() -> void:
 	_grant_loot(realm_loot)
 	var loot_copy := realm_loot.duplicate(true)
+	EventBus.realm_exited_signal.emit("retreat")
 	_reset()
 	realm_exited.emit(loot_copy, "retreat")
 
@@ -144,6 +146,7 @@ func on_defeat() -> void:
 	realm_loot = realm_loot.filter(func(e: Dictionary): return int(e["count"]) > 0)
 	_grant_loot(realm_loot)
 	var loot_copy := realm_loot.duplicate(true)
+	EventBus.realm_exited_signal.emit("defeat")
 	_reset()
 	realm_exited.emit(loot_copy, "defeat")
 
