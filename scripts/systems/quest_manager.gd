@@ -30,9 +30,15 @@ func refresh_daily_quests() -> void:
 	daily_quests.clear()
 	var templates := daily_pool.duplicate()
 	templates.shuffle()
-	for i in range(mini(3, templates.size())):
+	var quest_count: int = 3
+	if AffinityManager.get_tier("quest_board") >= 2:
+		quest_count = 4
+	for i in range(mini(quest_count, templates.size())):
 		var t: Dictionary = templates[i]
 		var quest := _generate_from_template(t, i)
+		if i >= 3:
+			quest["bonus"] = true
+			quest["reward"]["value"] = int(quest["reward"]["value"] * 1.5)
 		daily_quests.append(quest)
 
 func _generate_from_template(t: Dictionary, index: int) -> Dictionary:
