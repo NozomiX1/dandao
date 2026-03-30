@@ -1,0 +1,32 @@
+[
+  {
+    "id": "plague",
+    "description": "镇上闹疫病",
+    "boosted_categories": ["healing"],
+    "weight": 1
+  },
+  {
+    "id": "martial_meet",
+    "description": "散修比武在即",
+    "boosted_categories": ["combat", "defense"],
+    "weight": 1
+  },
+  {
+    "id": "season_change",
+    "description": "换季体虚",
+    "boosted_categories": ["healing", "qi"],
+    "weight": 1
+  },
+  {
+    "id": "realm_opening",
+    "description": "秘境开放在即",
+    "boosted_categories": ["defense", "beast"],
+    "weight": 1
+  },
+  {
+    "id": "cultivation_surge",
+    "description": "灵气充盈，修士争相突破",
+    "boosted_categories": ["qi"],
+    "weight": 1
+  }
+]

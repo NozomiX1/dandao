@@ -1,0 +1,72 @@
+[
+  {
+    "id": "injury",
+    "description": "我受了内伤，疼得厉害",
+    "perfect_match": ["huichun"],
+    "related_match": ["shengxi", "peiyuan"],
+    "category": "healing"
+  },
+  {
+    "id": "weak_body",
+    "description": "身体虚弱，吃饭都没力气",
+    "perfect_match": ["peiyuan", "shengxi"],
+    "related_match": ["huichun", "runze"],
+    "category": "healing"
+  },
+  {
+    "id": "cultivation_block",
+    "description": "修炼遇到瓶颈，灵力停滞不前",
+    "perfect_match": ["ningshen", "peiyuan"],
+    "related_match": ["shengxi", "guiyuan"],
+    "category": "qi"
+  },
+  {
+    "id": "spiritual_depletion",
+    "description": "灵力耗尽，急需恢复",
+    "perfect_match": ["guiyuan", "runze"],
+    "related_match": ["peiyuan", "shengxi"],
+    "category": "qi"
+  },
+  {
+    "id": "preparing_fight",
+    "description": "明天要打一场，需要增强实力",
+    "perfect_match": ["cuiti", "liegong"],
+    "related_match": ["huichun"],
+    "category": "combat"
+  },
+  {
+    "id": "beast_expedition",
+    "description": "要进秘境，怕遇到灵兽",
+    "perfect_match": ["cuiti", "liegong"],
+    "related_match": ["huichun"],
+    "category": "beast"
+  },
+  {
+    "id": "defense_need",
+    "description": "需要一个护体的丹药",
+    "perfect_match": ["cuiti"],
+    "related_match": ["liegong", "huichun"],
+    "category": "defense"
+  },
+  {
+    "id": "fire_aspiration",
+    "description": "想修炼火系功法，需要助力",
+    "perfect_match": ["lieyan", "liegong"],
+    "related_match": ["fengsui"],
+    "category": "combat"
+  },
+  {
+    "id": "breakthrough_prep",
+    "description": "即将突破境界，需要好丹药",
+    "perfect_match": ["ningshen", "fengsui"],
+    "related_match": ["peiyuan", "guiyuan"],
+    "category": "qi"
+  },
+  {
+    "id": "element_training",
+    "description": "在练五行术法，想增强属性",
+    "perfect_match": ["muling", "shuijing", "houtu_dan", "jinfeng_dan"],
+    "related_match": ["liegong"],
+    "category": "combat"
+  }
+]
