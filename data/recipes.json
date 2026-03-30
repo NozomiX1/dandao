@@ -108,7 +108,7 @@
     "element_relation": "neutral",
     "base_sale": 200,
     "fire_targets": [0.48, 0.68],
-    "effect": {"type": "atk_buff", "amount": 5, "turns": 3},
+    "effect": {"type": "atk_buff", "amount": 5, "turns": 3, "element": "fire"},
     "locked": true
   },
   "shouling": {
@@ -127,6 +127,42 @@
     "base_sale": 400,
     "fire_targets": [0.50, 0.65],
     "effect": {"type": "cultivation", "base_exp": 130},
+    "locked": true
+  },
+  "muling": {
+    "name": "木灵丹",
+    "materials": ["beast_lingtu_fur", "qingzhi"],
+    "element_relation": "neutral",
+    "base_sale": 190,
+    "fire_targets": [0.46, 0.66],
+    "effect": {"type": "atk_element_buff", "element": "wood", "turns": 3},
+    "locked": true
+  },
+  "shuijing": {
+    "name": "水晶丹",
+    "materials": ["beast_hangui_shell", "yuehua"],
+    "element_relation": "neutral",
+    "base_sale": 190,
+    "fire_targets": [0.46, 0.66],
+    "effect": {"type": "atk_element_buff", "element": "water", "turns": 3},
+    "locked": true
+  },
+  "houtu_dan": {
+    "name": "厚土丹",
+    "materials": ["beast_tulingsu_whisker", "houtu"],
+    "element_relation": "neutral",
+    "base_sale": 190,
+    "fire_targets": [0.46, 0.66],
+    "effect": {"type": "atk_element_buff", "element": "earth", "turns": 3},
+    "locked": true
+  },
+  "jinfeng_dan": {
+    "name": "金锋丹",
+    "materials": ["beast_jinfeng_honey", "jinfeng"],
+    "element_relation": "neutral",
+    "base_sale": 190,
+    "fire_targets": [0.46, 0.66],
+    "effect": {"type": "atk_element_buff", "element": "metal", "turns": 3},
     "locked": true
   }
 }
