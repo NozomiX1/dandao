@@ -29,6 +29,7 @@ func _on_new_day(_day: int) -> void:
 	_quests_completed = 0
 	RandomEventManager.activate_pending()
 	ShopManager.activate_preview_demands()
+	WeatherManager.activate_preview()
 	if not RandomEventManager.active_event.is_empty():
 		var event_names := {
 			"lingqi_tide": "灵气潮汐",
@@ -42,6 +43,12 @@ func _on_new_day(_day: int) -> void:
 			if player:
 				var color := RandomEventManager.get_active_color()
 				EventBus.show_floating_text.emit("天道：%s" % event_name, player.position - Vector2(0, 24), color)
+	# Weather floating text
+	var weather_player := get_tree().get_first_node_in_group("player")
+	if weather_player and WeatherManager.active_weather != "":
+		var weather_name := WeatherManager.get_weather_name()
+		var weather_color := WeatherManager.get_active_color()
+		EventBus.show_floating_text.emit("天气：%s" % weather_name, weather_player.position - Vector2(0, 36), weather_color)
 
 func _on_quest_completed(_quest_id: String) -> void:
 	_quests_completed += 1
@@ -105,6 +112,12 @@ func _show_summary() -> void:
 	var demand_descs := ShopManager.get_preview_descriptions()
 	if not demand_descs.is_empty():
 		text += "[color=#ffcc66]明日药铺行情：%s[/color]\n" % "、".join(PackedStringArray(demand_descs))
+	# Weather preview for tomorrow
+	WeatherManager.roll_preview()
+	var weather_desc := WeatherManager.get_preview_description()
+	if weather_desc != "":
+		var weather_color := WeatherManager.get_preview_color()
+		text += "[color=#%s]明日天气：%s[/color]\n" % [weather_color.to_html(false), weather_desc]
 	summary_label.text = text
 	panel.visible = true
 
