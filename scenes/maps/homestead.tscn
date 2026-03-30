@@ -21,6 +21,7 @@
 [ext_resource type="Script" uid="uid://bcqkwqdage38c" path="res://scripts/maps/map_exit_zone.gd" id="18_2dlsw"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="19_inv"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop.tscn" id="20_shop"]
+[ext_resource type="PackedScene" path="res://scenes/ui/codex.tscn" id="21_codex"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -180,3 +181,5 @@ label_direction = "→"
 
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToTown" unique_id=759141968]
 shape = SubResource("RectangleShape2D_town_exit")
+
+[node name="CodexUI" parent="." instance=ExtResource("21_codex")]

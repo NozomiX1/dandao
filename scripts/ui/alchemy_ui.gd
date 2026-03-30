@@ -134,6 +134,7 @@ func _on_fire_finished(fire_modifier: int) -> void:
 	var qb: int = _quality_b if _quality_b >= 0 else 2
 	var quality := AlchemyManager.calculate_quality(recipe_id, qa, qb, fire_modifier)
 	Inventory.add_elixir(recipe_id, quality)
+	CodexManager.record_brew(recipe_id)
 	var elixir_key := "elixir:" + recipe_id + ":" + str(quality)
 	Hotbar.add_to_hotbar(elixir_key)
 	EventBus.action_performed.emit("brew", Vector2i.ZERO)
