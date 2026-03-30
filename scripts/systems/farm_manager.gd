@@ -83,11 +83,16 @@ func harvest(pos: Vector2i) -> Dictionary:
 
 func _on_day_changed(_day: int) -> void:
 	var current_season := TimeManager.get_season()
+	var is_rainy: bool = WeatherManager.is_rainy()
+	var is_drought: bool = WeatherManager.is_drought()
 	for pos in tiles:
 		var tile: Dictionary = tiles[pos]
 		if tile["state"] == TileState.PLANTED:
-			if not tile["watered_today"]:
-				tile["missed_days"] += 1
+			if not tile["watered_today"] and not is_rainy:
+				if is_drought:
+					tile["missed_days"] += 2
+				else:
+					tile["missed_days"] += 1
 			var herb := ItemDB.get_herb(tile["herb_id"])
 			var seasons: Array = herb.get("seasons", [])
 			var growth_increment := 1.0 if seasons.has(current_season) else 0.5
