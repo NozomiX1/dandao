@@ -210,6 +210,11 @@ func _grant_rewards(rewards: Dictionary) -> void:
 			Hotbar.add_to_hotbar(item_id)
 		else:
 			Inventory.add_item(item_id, count)
+			if ItemDB.is_beast_material(item_id):
+				var unlocked := AlchemyManager.check_material_unlocks(item_id)
+				for rid in unlocked:
+					var recipe := AlchemyManager.get_recipe(rid)
+					action_resolved.emit("领悟新丹方：%s！" % recipe.get("name", rid), Color(1.0, 0.9, 0.3))
 
 func apply_defeat_penalty() -> void:
 	var total := WildernessManager.collected_today.size()

@@ -105,6 +105,17 @@ func _get_level_for_count(count: int) -> int:
 			level = i
 	return level
 
+func check_material_unlocks(material_id: String) -> Array:
+	var newly_unlocked: Array = []
+	for recipe_id in recipes:
+		if recipe_id in unlocked_recipes:
+			continue
+		var mats: Array = recipes[recipe_id].get("materials", [])
+		if material_id in mats:
+			unlock_recipe(recipe_id)
+			newly_unlocked.append(recipe_id)
+	return newly_unlocked
+
 func get_save_data() -> Dictionary:
 	return {
 		"discovered": discovered.duplicate(),
