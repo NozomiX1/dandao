@@ -15,6 +15,8 @@ const QUALITY_REP_BONUS := [-1, 0, 1, 2]
 func _ready() -> void:
 	_load_data()
 	TimeManager.day_changed.connect(_on_day_changed)
+	if today_demands.is_empty():
+		roll_today_demands()
 
 func _load_data() -> void:
 	var demands_file := FileAccess.open("res://data/shop_demands.json", FileAccess.READ)

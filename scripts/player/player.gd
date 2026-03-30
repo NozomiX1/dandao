@@ -119,7 +119,7 @@ func _use_hotbar_item() -> void:
 				EventBus.alchemy_requested.emit()
 				return
 			"药铺":
-				EventBus.herb_shop_requested.emit()
+				EventBus.shop_manage_requested.emit()
 				return
 			"卧房":
 				EventBus.meditate_requested.emit()

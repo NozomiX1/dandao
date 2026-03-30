@@ -21,6 +21,7 @@ func _ready() -> void:
 		WildernessManager.load_save_data(data.get("wilderness", {}))
 		QuestManager.load_save_data(data.get("quests", {}))
 		RandomEventManager.load_save_data(data.get("random_events", {}))
+		ShopManager.load_save_data(data.get("shop", {}))
 		var saved_scene: String = data.get("scene", "")
 		if saved_scene != "" and saved_scene != "res://scenes/maps/homestead.tscn":
 			call_deferred("change_scene", saved_scene, "")

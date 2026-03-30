@@ -99,6 +99,11 @@ func _show_summary() -> void:
 	if preview != "":
 		var preview_color := RandomEventManager.get_preview_color()
 		text += "\n[color=#%s]明日预兆：%s[/color]\n" % [preview_color.to_html(false), preview]
+	# Shop demand preview for tomorrow
+	ShopManager.roll_today_demands()
+	var demand_descs := ShopManager.get_demand_descriptions()
+	if not demand_descs.is_empty():
+		text += "[color=#ffcc66]明日药铺行情：%s[/color]\n" % "、".join(PackedStringArray(demand_descs))
 	summary_label.text = text
 	panel.visible = true
 
