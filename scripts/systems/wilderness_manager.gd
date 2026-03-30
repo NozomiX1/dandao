@@ -30,7 +30,16 @@ func refresh(candidate_positions: Array) -> void:
 	collected_today.clear()
 	var positions := candidate_positions.duplicate()
 	positions.shuffle()
-	var count := randi_range(SPAWN_MIN, SPAWN_MAX)
+	var spawn_min := SPAWN_MIN
+	var spawn_max := SPAWN_MAX
+	var rare_chance := RARE_CHANCE
+	if WeatherManager.is_foggy():
+		spawn_min += 1
+		spawn_max += 2
+		rare_chance = 0.5
+	elif WeatherManager.is_drought():
+		spawn_max = maxi(spawn_max - 1, spawn_min)
+	var count := randi_range(spawn_min, spawn_max)
 	var current_season := TimeManager.get_season()
 	for i in range(mini(count, positions.size())):
 		var pos: Vector2 = positions[i]
@@ -38,7 +47,7 @@ func refresh(candidate_positions: Array) -> void:
 		var roll := randf()
 		var herb_id: String
 		var quality: String
-		if roll < RARE_CHANCE:
+		if roll < rare_chance:
 			herb_id = _random_rare_herb(current_season)
 			if herb_id == "":
 				herb_id = _random_common_herb()
@@ -59,6 +68,10 @@ func collect(pos: Vector2) -> Dictionary:
 	active_items.erase(key)
 	collected_today.append(key)
 	var quality_index := _quality_name_to_index(item.quality)
+	if WeatherManager.is_rainy():
+		var rain_herb := ItemDB.get_herb(item.herb_id)
+		if rain_herb.get("element", "") == "water":
+			quality_index = mini(quality_index + 1, 3)
 	Inventory.add_herb(item.herb_id, quality_index)
 	var herb := ItemDB.get_herb(item.herb_id)
 	var herb_element: String = herb.get("element", "")
