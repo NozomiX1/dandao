@@ -27,6 +27,20 @@ func _on_new_day(_day: int) -> void:
 	_harvests = 0
 	_brews = 0
 	_quests_completed = 0
+	RandomEventManager.activate_pending()
+	if not RandomEventManager.active_event.is_empty():
+		var event_names := {
+			"lingqi_tide": "灵气潮汐",
+			"sanxiu_visit": "散修来访",
+			"yaoen": "药瘟",
+		}
+		var event_type: String = RandomEventManager.active_event.get("type", "")
+		var event_name: String = event_names.get(event_type, "")
+		if event_name != "":
+			var player := get_tree().get_first_node_in_group("player")
+			if player:
+				var color := RandomEventManager.get_active_color()
+				EventBus.show_floating_text.emit("天道：%s" % event_name, player.position - Vector2(0, 24), color)
 
 func _on_quest_completed(_quest_id: String) -> void:
 	_quests_completed += 1
@@ -78,6 +92,13 @@ func _show_summary() -> void:
 			sign, gold_diff
 		]
 	text += "\n"
+	# Roll tomorrow's event and show preview
+	RandomEventManager.clear_active()
+	RandomEventManager.roll_next_event()
+	var preview := RandomEventManager.get_preview_text()
+	if preview != "":
+		var preview_color := RandomEventManager.get_preview_color()
+		text += "\n[color=#%s]明日预兆：%s[/color]\n" % [preview_color.to_html(false), preview]
 	summary_label.text = text
 	panel.visible = true
 
