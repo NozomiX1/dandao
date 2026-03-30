@@ -28,6 +28,7 @@ func _on_new_day(_day: int) -> void:
 	_brews = 0
 	_quests_completed = 0
 	RandomEventManager.activate_pending()
+	ShopManager.activate_preview_demands()
 	if not RandomEventManager.active_event.is_empty():
 		var event_names := {
 			"lingqi_tide": "灵气潮汐",
@@ -100,8 +101,8 @@ func _show_summary() -> void:
 		var preview_color := RandomEventManager.get_preview_color()
 		text += "\n[color=#%s]明日预兆：%s[/color]\n" % [preview_color.to_html(false), preview]
 	# Shop demand preview for tomorrow
-	ShopManager.roll_today_demands()
-	var demand_descs := ShopManager.get_demand_descriptions()
+	ShopManager.roll_preview_demands()
+	var demand_descs := ShopManager.get_preview_descriptions()
 	if not demand_descs.is_empty():
 		text += "[color=#ffcc66]明日药铺行情：%s[/color]\n" % "、".join(PackedStringArray(demand_descs))
 	summary_label.text = text

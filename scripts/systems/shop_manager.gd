@@ -2,6 +2,7 @@ extends Node
 
 var reputation: int = 20
 var today_demands: Array = []
+var preview_demands: Array = []
 
 var _demands_data: Array = []
 var _events_data: Array = []
@@ -26,7 +27,6 @@ func _load_data() -> void:
 
 func _on_day_changed(_day: int) -> void:
 	reputation = maxi(reputation - 1, 0)
-	roll_today_demands()
 
 func roll_today_demands() -> void:
 	today_demands.clear()
@@ -35,6 +35,26 @@ func roll_today_demands() -> void:
 	pool.shuffle()
 	for i in range(mini(count, pool.size())):
 		today_demands.append(pool[i]["id"])
+
+func roll_preview_demands() -> void:
+	preview_demands.clear()
+	var count := randi_range(1, 2)
+	var pool: Array = _events_data.duplicate()
+	pool.shuffle()
+	for i in range(mini(count, pool.size())):
+		preview_demands.append(pool[i]["id"])
+
+func get_preview_descriptions() -> Array:
+	var descs: Array = []
+	for event_id in preview_demands:
+		for event in _events_data:
+			if event["id"] == event_id:
+				descs.append(event["description"])
+	return descs
+
+func activate_preview_demands() -> void:
+	today_demands = preview_demands.duplicate()
+	preview_demands.clear()
 
 func get_boosted_categories() -> Array:
 	var categories: Array = []
@@ -146,8 +166,10 @@ func get_save_data() -> Dictionary:
 	return {
 		"reputation": reputation,
 		"today_demands": today_demands.duplicate(),
+		"preview_demands": preview_demands.duplicate(),
 	}
 
 func load_save_data(data: Dictionary) -> void:
 	reputation = data.get("reputation", 20)
 	today_demands = data.get("today_demands", [])
+	preview_demands = data.get("preview_demands", [])
