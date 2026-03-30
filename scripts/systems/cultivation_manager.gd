@@ -63,7 +63,7 @@ func get_next_realm_name() -> String:
 func on_trial_success() -> void:
 	level += 1
 	breakthrough_ready = false
-	var config := realms[level].get("trial_config", {})
+	var config: Dictionary = realms[level].get("trial_config", {})
 	var plots_reward: int = config.get("plots_reward", 0)
 	if plots_reward > 0:
 		FarmManager.expand_plots(plots_reward)
