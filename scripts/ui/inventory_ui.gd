@@ -11,11 +11,15 @@ func _ready() -> void:
 	close_btn.pressed.connect(_close)
 
 func _open() -> void:
+	TimeManager.paused = true
+	get_tree().paused = true
 	panel.visible = true
 	_refresh()
 
 func _close() -> void:
 	panel.visible = false
+	get_tree().paused = false
+	TimeManager.paused = false
 
 func _refresh() -> void:
 	for child in item_list.get_children():
