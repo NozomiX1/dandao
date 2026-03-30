@@ -12,6 +12,7 @@ extends CanvasLayer
 @onready var defend_btn: Button = $Panel/MarginContainer/VBoxContainer/ActionBox/DefendBtn
 @onready var flee_btn: Button = $Panel/MarginContainer/VBoxContainer/ActionBox/FleeBtn
 @onready var elixir_list: VBoxContainer = $Panel/MarginContainer/VBoxContainer/ElixirList
+@onready var spell_list: VBoxContainer = $Panel/MarginContainer/VBoxContainer/SpellList
 @onready var result_box: VBoxContainer = $Panel/MarginContainer/VBoxContainer/ResultBox
 @onready var result_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/ResultBox/ResultLabel
 @onready var result_btn: Button = $Panel/MarginContainer/VBoxContainer/ResultBox/ResultBtn
@@ -34,6 +35,7 @@ func _on_battle_requested(beast_id: String) -> void:
 	get_tree().paused = true
 	panel.visible = true
 	elixir_list.visible = false
+	spell_list.visible = false
 	result_box.visible = false
 	action_box.visible = false
 	log_label.text = ""
@@ -46,6 +48,7 @@ func _on_turn_started(is_player: bool) -> void:
 	if is_player:
 		action_box.visible = true
 		elixir_list.visible = false
+		spell_list.visible = false
 		_set_buttons_enabled(true)
 	else:
 		action_box.visible = false
@@ -65,6 +68,7 @@ func _on_action_resolved(text: String, color: Color) -> void:
 func _on_battle_over(victory: bool, rewards: Dictionary) -> void:
 	action_box.visible = false
 	elixir_list.visible = false
+	spell_list.visible = false
 	result_box.visible = true
 	if victory:
 		var text := "[color=#66ff77]战斗胜利！[/color]\n"
@@ -96,21 +100,26 @@ func _on_result_close() -> void:
 	TimeManager.paused = false
 
 func _on_attack() -> void:
-	_set_buttons_enabled(false)
+	spell_list.visible = not spell_list.visible
 	elixir_list.visible = false
-	BattleManager.player_attack()
+	if not spell_list.visible:
+		return
+	_build_spell_list()
 
 func _on_defend() -> void:
 	_set_buttons_enabled(false)
 	elixir_list.visible = false
+	spell_list.visible = false
 	BattleManager.player_defend()
 
 func _on_flee() -> void:
 	_set_buttons_enabled(false)
 	elixir_list.visible = false
+	spell_list.visible = false
 	BattleManager.player_flee()
 
 func _on_show_elixirs() -> void:
+	spell_list.visible = false
 	elixir_list.visible = not elixir_list.visible
 	if not elixir_list.visible:
 		return
@@ -144,6 +153,57 @@ func _on_show_elixirs() -> void:
 		empty.add_theme_font_size_override("font_size", UIConfig.font_small)
 		empty.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
 		elixir_list.add_child(empty)
+
+func _build_spell_list() -> void:
+	for child in spell_list.get_children():
+		child.queue_free()
+	var enemy_element: String = BattleManager.enemy_data.get("element", "")
+
+	# Normal attack option
+	var normal_btn := Button.new()
+	normal_btn.text = "普通攻击（无属性）"
+	normal_btn.add_theme_font_size_override("font_size", UIConfig.font_small)
+	normal_btn.pressed.connect(func():
+		spell_list.visible = false
+		_set_buttons_enabled(false)
+		BattleManager.player_attack())
+	spell_list.add_child(normal_btn)
+
+	# Elemental spells
+	var spells := [
+		{"element": "wood", "name": "木灵术"},
+		{"element": "fire", "name": "火焰术"},
+		{"element": "water", "name": "水流术"},
+		{"element": "earth", "name": "土石术"},
+		{"element": "metal", "name": "金刃术"},
+	]
+	for spell in spells:
+		var elem: String = spell["element"]
+		var spell_name: String = spell["name"]
+		var hint := _element_hint(elem, enemy_element)
+		var btn := Button.new()
+		btn.text = "%s（灵力15）%s" % [spell_name, hint]
+		btn.add_theme_font_size_override("font_size", UIConfig.font_small)
+		if hint == " 克制！":
+			btn.add_theme_color_override("font_color", Color(0.4, 1.0, 0.4))
+		elif hint == " 被克":
+			btn.add_theme_color_override("font_color", Color(1.0, 0.5, 0.5))
+		btn.disabled = BattleManager.player_sp < 15
+		var e: String = elem
+		btn.pressed.connect(func():
+			spell_list.visible = false
+			_set_buttons_enabled(false)
+			BattleManager.player_spell_attack(e))
+		spell_list.add_child(btn)
+
+func _element_hint(atk_element: String, enemy_element: String) -> String:
+	if enemy_element == "":
+		return ""
+	if BattleManager.ELEMENT_OVERCOME.get(atk_element, "") == enemy_element:
+		return " 克制！"
+	if BattleManager.ELEMENT_OVERCOME.get(enemy_element, "") == atk_element:
+		return " 被克"
+	return ""
 
 func _use_elixir(item_id: String) -> void:
 	_set_buttons_enabled(false)
