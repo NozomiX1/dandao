@@ -1,8 +1,12 @@
 {
   "realms": [
-    {"name": "炼气", "required_exp": 0, "speed_mult": 1.0, "alchemy_bonus": 0, "meditate_rate": 10},
-    {"name": "筑基", "required_exp": 200, "speed_mult": 1.1, "alchemy_bonus": 0, "meditate_rate": 15},
-    {"name": "金丹", "required_exp": 600, "speed_mult": 1.15, "alchemy_bonus": 1, "meditate_rate": 20},
-    {"name": "元婴", "required_exp": 1500, "speed_mult": 1.2, "alchemy_bonus": 1, "meditate_rate": 30}
+    {"name": "炼气", "required_exp": 0, "speed_mult": 1.0, "alchemy_bonus": 0, "meditate_rate": 10,
+     "trial_type": "none", "trial_config": {}},
+    {"name": "筑基", "required_exp": 200, "speed_mult": 1.1, "alchemy_bonus": 0, "meditate_rate": 15,
+     "trial_type": "alchemy", "trial_config": {"recipe_id": "peiyuan", "narrowing": 0.7, "plots_reward": 3}},
+    {"name": "金丹", "required_exp": 600, "speed_mult": 1.15, "alchemy_bonus": 1, "meditate_rate": 20,
+     "trial_type": "combat", "trial_config": {"beast_id": "xinmo_huanying", "plots_reward": 3}},
+    {"name": "元婴", "required_exp": 1500, "speed_mult": 1.2, "alchemy_bonus": 1, "meditate_rate": 30,
+     "trial_type": "alchemy", "trial_config": {"recipe_id": "ningshen", "narrowing": 0.6, "plots_reward": 0}}
   ]
 }
