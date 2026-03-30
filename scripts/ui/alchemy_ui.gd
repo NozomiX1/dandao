@@ -170,6 +170,18 @@ func _update_recipe_book() -> void:
 	title.add_theme_font_size_override("font_size", UIConfig.font_normal)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	recipe_list.add_child(title)
+	# Fragment exchange button
+	var fragment_count: int = Inventory.get_count("recipe_fragment")
+	if fragment_count > 0:
+		var exchange_btn := Button.new()
+		exchange_btn.text = "兑换丹方（碎片 %d/3）" % fragment_count
+		exchange_btn.add_theme_font_size_override("font_size", UIConfig.font_small)
+		if fragment_count < 3:
+			exchange_btn.disabled = true
+		else:
+			exchange_btn.pressed.connect(_exchange_fragment)
+			exchange_btn.add_theme_color_override("font_color", Color(1.0, 0.9, 0.3))
+		recipe_list.add_child(exchange_btn)
 	for recipe_id in AlchemyManager.recipes:
 		if not AlchemyManager.is_recipe_unlocked(recipe_id):
 			continue
@@ -213,6 +225,23 @@ func _auto_fill_recipe(recipe_id: String) -> void:
 				_slot_b = herb_id
 				_quality_b = quality
 	_update_slots()
+
+func _exchange_fragment() -> void:
+	if not Inventory.has_item("recipe_fragment", 3):
+		return
+	var locked: Array = []
+	for recipe_id in AlchemyManager.recipes:
+		if not AlchemyManager.is_recipe_unlocked(recipe_id):
+			locked.append(recipe_id)
+	if locked.is_empty():
+		_set_result("已全部解锁！", Color(0.6, 0.6, 0.6))
+		return
+	Inventory.remove_item("recipe_fragment", 3)
+	var picked: String = locked[randi() % locked.size()]
+	AlchemyManager.unlock_recipe(picked)
+	var recipe := AlchemyManager.get_recipe(picked)
+	_set_result("解锁新丹方：%s！" % recipe.get("name", picked), Color(1.0, 0.9, 0.3))
+	_update_recipe_book()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not panel.visible:
