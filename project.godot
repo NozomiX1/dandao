@@ -32,6 +32,7 @@ WildernessManager="*res://scripts/systems/wilderness_manager.gd"
 QuestManager="*res://scripts/systems/quest_manager.gd"
 BattleManager="*res://scripts/systems/battle_manager.gd"
 SecretRealmManager="*res://scripts/systems/secret_realm_manager.gd"
+RandomEventManager="*res://scripts/systems/random_event_manager.gd"
 UIConfig="*res://scripts/ui/ui_config.gd"
 
 [display]
