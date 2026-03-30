@@ -20,6 +20,7 @@ var floor_events: Array = []
 var current_event_index: int = -1
 var spring_used: bool = false
 var battle_occurred: bool = false
+var boss_pending: bool = false
 
 func _ready() -> void:
 	_load_data()
@@ -52,10 +53,12 @@ func advance_floor() -> void:
 func generate_events(floor_index: int) -> Array:
 	var events: Array = []
 	var pool: Array = []
-	pool.append({"type": "battle", "weight": 40})
-	pool.append({"type": "gather", "weight": 35})
+	pool.append({"type": "battle", "weight": 35})
+	pool.append({"type": "gather", "weight": 30})
 	if not spring_used:
-		pool.append({"type": "spring", "weight": 25})
+		pool.append({"type": "spring", "weight": 15})
+	pool.append({"type": "treasure", "weight": 10})
+	pool.append({"type": "trap", "weight": 10})
 
 	for i in range(2):
 		var picked := _weighted_pick(pool)
@@ -100,6 +103,14 @@ func _weighted_pick(pool: Array) -> String:
 func start_next_event() -> void:
 	current_event_index += 1
 	if current_event_index >= floor_events.size():
+		if is_final_floor() and not boss_pending:
+			var realm: Dictionary = realms[current_realm]
+			var boss_id: String = realm.get("boss_id", "")
+			if boss_id != "":
+				boss_pending = true
+				var boss_event := {"type": "boss", "boss_id": boss_id}
+				event_started.emit(boss_event)
+				return
 		floor_completed.emit(current_floor, floor_loot)
 		return
 	var event: Dictionary = floor_events[current_event_index]
@@ -170,6 +181,7 @@ func _reset() -> void:
 	current_event_index = -1
 	spring_used = false
 	battle_occurred = false
+	boss_pending = false
 
 func is_final_floor() -> bool:
 	return current_floor >= max_floors
