@@ -1,11 +1,5 @@
 extends CanvasLayer
 
-const BEAST_ITEM_NAMES := {
-	"beast_lingtu_fur": "灵兔毛",
-	"beast_huoque_feather": "火雀羽",
-	"beast_hangui_shell": "龟甲片",
-}
-
 @onready var panel: PanelContainer = $Panel
 @onready var item_list: VBoxContainer = $Panel/MarginContainer/VBoxContainer/ScrollContainer/ItemList
 @onready var close_btn: Button = $Panel/MarginContainer/VBoxContainer/CloseBtn
@@ -89,7 +83,7 @@ func _refresh() -> void:
 		_add_header("背包为空")
 
 func _item_display_name(item_id: String) -> String:
-	return BEAST_ITEM_NAMES.get(item_id, item_id)
+	return ItemDB.get_item_display_name(item_id)
 
 func _add_header(text: String) -> void:
 	var label := Label.new()
