@@ -4,19 +4,19 @@
     "floors": 3,
     "floor_config": [
       {
-        "beast_pool": ["lingtu"],
+        "beast_pool": ["lingtu", "tulingsu"],
         "gather_pool": ["qingzhi", "chiyan"],
         "gather_quality_min": 1,
         "gather_quality_max": 2
       },
       {
-        "beast_pool": ["lingtu", "huoque"],
+        "beast_pool": ["lingtu", "huoque", "tulingsu"],
         "gather_pool": ["chiyan", "houtu", "zi_lingzhi"],
         "gather_quality_min": 2,
         "gather_quality_max": 3
       },
       {
-        "beast_pool": ["huoque", "hangui"],
+        "beast_pool": ["huoque", "hangui", "jinfeng"],
         "gather_pool": ["zi_lingzhi", "jiuyang", "hanbinglian"],
         "gather_quality_min": 2,
         "gather_quality_max": 3

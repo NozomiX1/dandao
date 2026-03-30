@@ -40,5 +40,33 @@
     "exp": 30,
     "stones_min": 25,
     "stones_max": 50
+  },
+  "tulingsu": {
+    "name": "土灵鼠",
+    "element": "earth",
+    "hp": 45,
+    "atk": 10,
+    "def": 5,
+    "drops": [
+      {"item": "beast_tulingsu_whisker", "chance": 1.0, "count_min": 1, "count_max": 2},
+      {"item": "seed_houtu", "chance": 0.15, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 20,
+    "stones_min": 15,
+    "stones_max": 30
+  },
+  "jinfeng": {
+    "name": "金翅蜂群",
+    "element": "metal",
+    "hp": 50,
+    "atk": 14,
+    "def": 3,
+    "drops": [
+      {"item": "beast_jinfeng_honey", "chance": 1.0, "count_min": 1, "count_max": 2},
+      {"item": "seed_jinfeng", "chance": 0.15, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 28,
+    "stones_min": 20,
+    "stones_max": 40
   }
 }
