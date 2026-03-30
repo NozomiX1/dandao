@@ -45,12 +45,16 @@ func _close() -> void:
 
 func _update_slots() -> void:
 	if _slot_a == "":
-		slot_a_btn.text = "[药草1]"
+		slot_a_btn.text = "[材料1]"
+	elif ItemDB.is_beast_material(_slot_a):
+		slot_a_btn.text = ItemDB.get_item_display_name(_slot_a)
 	else:
 		var herb := ItemDB.get_herb(_slot_a)
 		slot_a_btn.text = "%s(%s)" % [herb.get("name", ""), ItemDB.get_quality_name(_quality_a)]
 	if _slot_b == "":
-		slot_b_btn.text = "[药草2]"
+		slot_b_btn.text = "[材料2]"
+	elif ItemDB.is_beast_material(_slot_b):
+		slot_b_btn.text = ItemDB.get_item_display_name(_slot_b)
 	else:
 		var herb := ItemDB.get_herb(_slot_b)
 		slot_b_btn.text = "%s(%s)" % [herb.get("name", ""), ItemDB.get_quality_name(_quality_b)]
@@ -72,6 +76,15 @@ func _show_herb_picker(slot: String) -> void:
 			btn.add_theme_font_size_override("font_size", UIConfig.font_small)
 			btn.pressed.connect(func(): _pick_herb(herb_id, quality))
 			recipe_list.add_child(btn)
+		elif ItemDB.is_beast_material(item_id):
+			var count: int = Inventory.get_count(item_id)
+			var display_name: String = ItemDB.get_item_display_name(item_id)
+			var btn := Button.new()
+			btn.text = "%s x%d" % [display_name, count]
+			btn.add_theme_font_size_override("font_size", UIConfig.font_small)
+			var mat_id: String = item_id
+			btn.pressed.connect(func(): _pick_herb(mat_id, -1))
+			recipe_list.add_child(btn)
 
 func _pick_herb(herb_id: String, quality: int) -> void:
 	if _selecting_slot == "a":
@@ -85,8 +98,8 @@ func _pick_herb(herb_id: String, quality: int) -> void:
 	_update_recipe_book()
 
 func _start_brew() -> void:
-	var key_a := _slot_a + ":" + str(_quality_a)
-	var key_b := _slot_b + ":" + str(_quality_b)
+	var key_a: String = _slot_a if _quality_a == -1 else _slot_a + ":" + str(_quality_a)
+	var key_b: String = _slot_b if _quality_b == -1 else _slot_b + ":" + str(_quality_b)
 	if key_a == key_b:
 		if not Inventory.has_item(key_a, 2):
 			_set_result("材料不足！", Color(1, 0.4, 0.4))
@@ -117,7 +130,9 @@ func _start_brew() -> void:
 
 func _on_fire_finished(fire_modifier: int) -> void:
 	var recipe_id := AlchemyManager.find_recipe(_slot_a, _slot_b)
-	var quality := AlchemyManager.calculate_quality(recipe_id, _quality_a, _quality_b, fire_modifier)
+	var qa: int = _quality_a if _quality_a >= 0 else 2
+	var qb: int = _quality_b if _quality_b >= 0 else 2
+	var quality := AlchemyManager.calculate_quality(recipe_id, qa, qb, fire_modifier)
 	Inventory.add_elixir(recipe_id, quality)
 	var elixir_key := "elixir:" + recipe_id + ":" + str(quality)
 	Hotbar.add_to_hotbar(elixir_key)
@@ -160,12 +175,12 @@ func _update_recipe_book() -> void:
 			continue
 		var recipe := AlchemyManager.get_recipe(recipe_id)
 		var mats: Array = recipe["materials"]
-		var herb_a := ItemDB.get_herb(mats[0])
-		var herb_b := ItemDB.get_herb(mats[1])
+		var name_a: String = ItemDB.get_item_display_name(mats[0]) if ItemDB.is_beast_material(mats[0]) else ItemDB.get_herb(mats[0]).get("name", "?")
+		var name_b: String = ItemDB.get_item_display_name(mats[1]) if ItemDB.is_beast_material(mats[1]) else ItemDB.get_herb(mats[1]).get("name", "?")
 		var prof_name := AlchemyManager.get_proficiency_name(recipe_id)
 		var btn := Button.new()
 		if AlchemyManager.is_discovered(recipe_id):
-			btn.text = "%s [%s] = %s + %s" % [recipe.get("name", ""), prof_name, herb_a.get("name", ""), herb_b.get("name", "")]
+			btn.text = "%s [%s] = %s + %s" % [recipe.get("name", ""), prof_name, name_a, name_b]
 		else:
 			btn.text = "%s [%s] = ??? + ???" % [recipe.get("name", ""), prof_name]
 		btn.add_theme_font_size_override("font_size", UIConfig.font_small)
@@ -180,7 +195,14 @@ func _auto_fill_recipe(recipe_id: String) -> void:
 	_slot_a = ""
 	_slot_b = ""
 	for item_id in Inventory.get_all_items():
-		if ":" in item_id and not item_id.begins_with("elixir:"):
+		if ItemDB.is_beast_material(item_id):
+			if item_id == mats[0] and _slot_a == "":
+				_slot_a = item_id
+				_quality_a = -1
+			elif item_id == mats[1] and _slot_b == "":
+				_slot_b = item_id
+				_quality_b = -1
+		elif ":" in item_id and not item_id.begins_with("elixir:"):
 			var parts: PackedStringArray = item_id.split(":")
 			var herb_id: String = parts[0]
 			var quality := int(parts[1])
