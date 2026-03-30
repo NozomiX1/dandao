@@ -20,6 +20,7 @@ func _ready() -> void:
 	SecretRealmManager.realm_exited.connect(_on_realm_exited)
 	EventBus.battle_ended.connect(_on_battle_ended)
 	get_tree().node_removed.connect(_on_node_removed)
+	_create_exit_zone()
 	if not SecretRealmManager.realm_active:
 		SecretRealmManager.enter_realm("lingquan")
 		TimeManager.hour = mini(TimeManager.hour + 3, TimeManager.DAY_END_HOUR - 1)
@@ -111,3 +112,38 @@ func _reset_player_position() -> void:
 
 func _on_realm_exited(_loot: Array, _reason: String) -> void:
 	GameManager.change_scene("res://scenes/maps/wilderness.tscn", "spawn_from_homestead")
+
+func _create_exit_zone() -> void:
+	var exit := Area2D.new()
+	exit.position = Vector2(380, 160)
+	exit.collision_layer = 0
+	exit.collision_mask = 1
+	add_child(exit)
+
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(16, 320)
+	shape.shape = rect
+	exit.add_child(shape)
+
+	var bg := ColorRect.new()
+	bg.size = Vector2(16, 320)
+	bg.position = Vector2(-8, -160)
+	bg.color = Color(0.8, 0.6, 0.2, 0.4)
+	exit.add_child(bg)
+
+	var label := Label.new()
+	label.text = "撤退 →"
+	label.add_theme_font_size_override("font_size", UIConfig.font_small)
+	label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.position = Vector2(-20, -8)
+	label.size = Vector2(40, 16)
+	exit.add_child(label)
+
+	exit.body_entered.connect(func(body: Node2D):
+		if body.is_in_group("player"):
+			EventBus.zone_entered.emit("秘境:撤退"))
+	exit.body_exited.connect(func(body: Node2D):
+		if body.is_in_group("player"):
+			EventBus.zone_exited.emit("秘境:撤退"))

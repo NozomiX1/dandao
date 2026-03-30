@@ -108,6 +108,9 @@ func _use_hotbar_item() -> void:
 		if _current_zone.begins_with("灵兽:"):
 			_engage_nearby_beast()
 			return
+		if _current_zone == "秘境:撤退":
+			_retreat_from_realm()
+			return
 		if _current_zone.begins_with("秘境:"):
 			_enter_realm()
 			return
@@ -228,6 +231,11 @@ func _engage_nearby_beast() -> void:
 		if b.has_method("interact") and position.distance_to(b.position) < 24.0:
 			b.interact()
 			return
+
+func _retreat_from_realm() -> void:
+	if SecretRealmManager.realm_active:
+		SecretRealmManager.retreat()
+		GameManager.change_scene("res://scenes/maps/wilderness.tscn", "spawn_from_homestead")
 
 func _enter_realm() -> void:
 	if TimeManager.hour >= TimeManager.DAY_END_HOUR - 3:
