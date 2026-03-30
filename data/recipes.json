@@ -83,5 +83,50 @@
     "fire_targets": [0.40, 0.60],
     "effect": {"type": "cultivation", "base_exp": 95},
     "locked": true
+  },
+  "huichun": {
+    "name": "回春丹",
+    "materials": ["beast_lingtu_fur", "yuehua"],
+    "element_relation": "synergy",
+    "base_sale": 180,
+    "fire_targets": [0.45, 0.65],
+    "effect": {"type": "heal", "amount": 30},
+    "locked": true
+  },
+  "cuiti": {
+    "name": "淬体丹",
+    "materials": ["beast_hangui_shell", "jinfeng"],
+    "element_relation": "synergy",
+    "base_sale": 200,
+    "fire_targets": [0.50, 0.70],
+    "effect": {"type": "def_buff", "amount": 5, "turns": 3},
+    "locked": true
+  },
+  "liegong": {
+    "name": "烈攻丹",
+    "materials": ["beast_huoque_feather", "chiyan"],
+    "element_relation": "neutral",
+    "base_sale": 200,
+    "fire_targets": [0.48, 0.68],
+    "effect": {"type": "atk_buff", "amount": 5, "turns": 3},
+    "locked": true
+  },
+  "shouling": {
+    "name": "兽灵丹",
+    "materials": ["beast_lingtu_fur", "houtu"],
+    "element_relation": "clash",
+    "base_sale": 250,
+    "fire_targets": [0.46, 0.66],
+    "effect": {"type": "cultivation", "base_exp": 80},
+    "locked": true
+  },
+  "fengsui": {
+    "name": "凤髓丹",
+    "materials": ["beast_huoque_feather", "zi_lingzhi"],
+    "element_relation": "synergy",
+    "base_sale": 400,
+    "fire_targets": [0.50, 0.65],
+    "effect": {"type": "cultivation", "base_exp": 130},
+    "locked": true
   }
 }
