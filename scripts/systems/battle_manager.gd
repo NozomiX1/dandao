@@ -20,6 +20,8 @@ var atk_buff: int = 0
 var atk_buff_turns: int = 0
 var def_buff: int = 0
 var def_buff_turns: int = 0
+var player_atk_element: String = ""
+var atk_element_turns: int = 0
 
 var enemy_id: String = ""
 var enemy_data: Dictionary = {}
@@ -49,6 +51,8 @@ func start_battle(beast_id: String) -> void:
 	atk_buff_turns = 0
 	def_buff = 0
 	def_buff_turns = 0
+	player_atk_element = ""
+	atk_element_turns = 0
 	state = State.PLAYER_TURN
 	turn_started.emit(true)
 
@@ -62,6 +66,18 @@ func _calc_player_stats() -> void:
 	player_def = 5 + realm * 2
 	player_defending = false
 
+func _calc_element_multiplier(atk_element: String) -> float:
+	if atk_element == "":
+		return 1.0
+	var enemy_element: String = enemy_data.get("element", "")
+	if enemy_element == "":
+		return 1.0
+	if ELEMENT_OVERCOME.get(atk_element, "") == enemy_element:
+		return 1.5
+	if ELEMENT_OVERCOME.get(enemy_element, "") == atk_element:
+		return 0.75
+	return 1.0
+
 func player_attack() -> void:
 	if state != State.PLAYER_TURN:
 		return
@@ -71,12 +87,39 @@ func player_attack() -> void:
 		player_sp -= 10
 	else:
 		atk = int((player_atk + atk_buff) * 0.5)
-	var damage := maxi(atk - int(enemy_data["def"]), 1)
+	var multiplier := _calc_element_multiplier(player_atk_element)
+	var damage := maxi(int(atk * multiplier) - int(enemy_data["def"]), 1)
 	enemy_hp -= damage
 	var text := "攻击！造成 %d 伤害" % damage
 	if player_sp < 10:
 		text += "（灵力不足，威力减半）"
+	if multiplier > 1.0:
+		text += "（克制！）"
+	elif multiplier < 1.0:
+		text += "（被克…）"
 	action_resolved.emit(text, Color(1, 0.9, 0.5))
+	_check_enemy_dead()
+
+func player_spell_attack(element: String) -> void:
+	if state != State.PLAYER_TURN:
+		return
+	if player_sp < 15:
+		return
+	state = State.PLAYER_ACTION
+	player_sp -= 15
+	var atk := player_atk + atk_buff
+	var multiplier := _calc_element_multiplier(element)
+	var damage := maxi(int(atk * multiplier) - int(enemy_data["def"]), 1)
+	enemy_hp -= damage
+	var element_names := {"wood": "木灵术", "fire": "火焰术", "water": "水流术", "earth": "土石术", "metal": "金刃术"}
+	var spell_name: String = element_names.get(element, "术法")
+	var text := "%s！造成 %d 伤害" % [spell_name, damage]
+	if multiplier > 1.0:
+		text += "（克制！）"
+	elif multiplier < 1.0:
+		text += "（被克…）"
+	var color := Color(0.5, 1.0, 0.5) if multiplier > 1.0 else Color(1, 0.9, 0.5)
+	action_resolved.emit(text, color)
 	_check_enemy_dead()
 
 func player_defend() -> void:
@@ -113,11 +156,25 @@ func player_use_elixir(item_id: String) -> void:
 		"atk_buff":
 			atk_buff = int(int(effect.get("amount", 0)) * mult)
 			atk_buff_turns = int(effect.get("turns", 3))
-			action_resolved.emit("服用%s！攻击力 +%d（%d回合）" % [recipe_name, atk_buff, atk_buff_turns], Color(1.0, 0.8, 0.3))
+			var buff_element: String = effect.get("element", "")
+			if buff_element != "":
+				player_atk_element = buff_element
+				atk_element_turns = atk_buff_turns
+				var elem_names := {"wood": "木", "fire": "火", "water": "水", "earth": "土", "metal": "金"}
+				var elem_name: String = elem_names.get(buff_element, "")
+				action_resolved.emit("服用%s！攻击力 +%d，附带%s属性（%d回合）" % [recipe_name, atk_buff, elem_name, atk_buff_turns], Color(1.0, 0.8, 0.3))
+			else:
+				action_resolved.emit("服用%s！攻击力 +%d（%d回合）" % [recipe_name, atk_buff, atk_buff_turns], Color(1.0, 0.8, 0.3))
 		"def_buff":
 			def_buff = int(int(effect.get("amount", 0)) * mult)
 			def_buff_turns = int(effect.get("turns", 3))
 			action_resolved.emit("服用%s！防御力 +%d（%d回合）" % [recipe_name, def_buff, def_buff_turns], Color(0.3, 0.8, 1.0))
+		"atk_element_buff":
+			player_atk_element = effect.get("element", "")
+			atk_element_turns = int(effect.get("turns", 3))
+			var elem_names := {"wood": "木", "fire": "火", "water": "水", "earth": "土", "metal": "金"}
+			var elem_name: String = elem_names.get(player_atk_element, "")
+			action_resolved.emit("服用%s！攻击附带%s属性（%d回合）" % [recipe_name, elem_name, atk_element_turns], Color(0.9, 0.7, 1.0))
 		_:
 			# cultivation elixirs used in battle -> heal based on base_exp
 			var base_exp: int = int(effect.get("base_exp", 0))
@@ -187,6 +244,11 @@ func _tick_buffs() -> void:
 		if def_buff_turns <= 0:
 			def_buff = 0
 			action_resolved.emit("防御增幅消退", Color(0.6, 0.6, 0.6))
+	if atk_element_turns > 0:
+		atk_element_turns -= 1
+		if atk_element_turns <= 0:
+			player_atk_element = ""
+			action_resolved.emit("属性附魔消退", Color(0.6, 0.6, 0.6))
 
 func _calc_rewards() -> Dictionary:
 	var rewards := {"items": [], "stones": 0, "exp": 0}
