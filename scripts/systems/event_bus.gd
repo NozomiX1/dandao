@@ -44,3 +44,5 @@ signal battle_ended(victory: bool)
 signal realm_entered(realm_id: String)
 @warning_ignore("unused_signal")
 signal realm_exited_signal(reason: String)
+@warning_ignore("unused_signal")
+signal shop_manage_requested
