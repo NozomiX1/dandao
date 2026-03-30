@@ -83,7 +83,10 @@ func get_elixir_display_name(item_id: String) -> String:
 func get_elixir_sale_price(recipe_id: String, quality: int) -> int:
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var base: int = recipe.get("base_sale", 0)
-	return int(base * QUALITY_MULTIPLIERS[clampi(quality, 0, 3)])
+	var price := int(base * QUALITY_MULTIPLIERS[clampi(quality, 0, 3)])
+	if RandomEventManager.is_sanxiu_visit_active(recipe_id):
+		price *= 3
+	return price
 
 func is_wild_only(herb_id: String) -> bool:
 	var herb := get_herb(herb_id)
