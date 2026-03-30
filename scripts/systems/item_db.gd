@@ -9,6 +9,8 @@ const BEAST_MATERIAL_NAMES := {
 	"beast_lingtu_fur": "灵兔毛",
 	"beast_huoque_feather": "火雀羽",
 	"beast_hangui_shell": "龟甲片",
+	"beast_tulingsu_whisker": "灵鼠须",
+	"beast_jinfeng_honey": "金蜂蜜",
 }
 
 func _ready() -> void:
