@@ -60,6 +60,10 @@ func collect(pos: Vector2) -> Dictionary:
 	collected_today.append(key)
 	var quality_index := _quality_name_to_index(item.quality)
 	Inventory.add_herb(item.herb_id, quality_index)
+	var herb := ItemDB.get_herb(item.herb_id)
+	var herb_element: String = herb.get("element", "")
+	if RandomEventManager.is_lingqi_tide_active(herb_element):
+		Inventory.add_herb(item.herb_id, quality_index)
 	Hotbar.add_to_hotbar(item.herb_id + ":" + str(quality_index))
 	EventBus.herb_collected.emit(item.herb_id, item.quality)
 	return item

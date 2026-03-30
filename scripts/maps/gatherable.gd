@@ -66,6 +66,10 @@ func _interact_realm() -> void:
 		quality_idx = 0
 	var item_key := herb_id + ":" + str(quality_idx)
 	SecretRealmManager.add_loot(item_key, 1)
+	var herb_data := ItemDB.get_herb(herb_id)
+	var herb_element: String = herb_data.get("element", "")
+	if RandomEventManager.is_lingqi_tide_active(herb_element):
+		SecretRealmManager.add_loot(item_key, 1)
 	var herb := ItemDB.get_herb(herb_id)
 	var herb_name: String = herb.get("name", herb_id)
 	var quality_name := ItemDB.get_quality_name(quality_idx)
