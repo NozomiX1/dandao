@@ -2,8 +2,8 @@ extends CanvasLayer
 
 @onready var panel: PanelContainer = $Panel
 @onready var title_label: Label = $Panel/MarginContainer/VBoxContainer/TitleLabel
-@onready var floor_loot_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/FloorLootLabel
-@onready var total_loot_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/TotalLootLabel
+@onready var floor_loot_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/ScrollContainer/LootVBox/FloorLootLabel
+@onready var total_loot_label: RichTextLabel = $Panel/MarginContainer/VBoxContainer/ScrollContainer/LootVBox/TotalLootLabel
 @onready var continue_btn: Button = $Panel/MarginContainer/VBoxContainer/ButtonRow/ContinueBtn
 @onready var retreat_btn: Button = $Panel/MarginContainer/VBoxContainer/ButtonRow/RetreatBtn
 
