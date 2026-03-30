@@ -205,16 +205,19 @@ func _grant_rewards(rewards: Dictionary) -> void:
 	for drop in rewards["items"]:
 		var item_id: String = drop["item"]
 		var count: int = drop["count"]
-		if item_id.begins_with("seed_"):
-			Inventory.add_item(item_id, count)
-			Hotbar.add_to_hotbar(item_id)
+		if SecretRealmManager.realm_active:
+			SecretRealmManager.add_loot(item_id, count)
 		else:
-			Inventory.add_item(item_id, count)
-			if ItemDB.is_beast_material(item_id):
-				var unlocked := AlchemyManager.check_material_unlocks(item_id)
-				for rid in unlocked:
-					var recipe := AlchemyManager.get_recipe(rid)
-					action_resolved.emit("领悟新丹方：%s！" % recipe.get("name", rid), Color(1.0, 0.9, 0.3))
+			if item_id.begins_with("seed_"):
+				Inventory.add_item(item_id, count)
+				Hotbar.add_to_hotbar(item_id)
+			else:
+				Inventory.add_item(item_id, count)
+				if ItemDB.is_beast_material(item_id):
+					var unlocked := AlchemyManager.check_material_unlocks(item_id)
+					for rid in unlocked:
+						var recipe := AlchemyManager.get_recipe(rid)
+						action_resolved.emit("领悟新丹方：%s！" % recipe.get("name", rid), Color(1.0, 0.9, 0.3))
 
 func apply_defeat_penalty() -> void:
 	var total := WildernessManager.collected_today.size()
