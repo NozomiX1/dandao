@@ -158,21 +158,8 @@ func _set_buttons_enabled(enabled: bool) -> void:
 	defend_btn.disabled = not enabled
 	flee_btn.disabled = not enabled
 
-const ITEM_NAMES := {
-	"beast_lingtu_fur": "灵兔毛",
-	"beast_huoque_feather": "火雀羽",
-	"beast_hangui_shell": "龟甲片",
-}
-
 func _item_display_name(item_id: String) -> String:
-	if ITEM_NAMES.has(item_id):
-		return ITEM_NAMES[item_id]
-	if item_id.begins_with("seed_"):
-		var herb_id := item_id.substr(5)
-		var herb := ItemDB.get_herb(herb_id)
-		if not herb.is_empty():
-			return herb.get("name", herb_id) + "种子"
-	return item_id
+	return ItemDB.get_item_display_name(item_id)
 
 func _element_name(element: String) -> String:
 	match element:

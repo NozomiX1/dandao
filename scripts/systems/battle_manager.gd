@@ -70,7 +70,7 @@ func player_attack() -> void:
 	if player_sp >= 10:
 		player_sp -= 10
 	else:
-		atk = int(player_atk * 0.5)
+		atk = int((player_atk + atk_buff) * 0.5)
 	var damage := maxi(atk - int(enemy_data["def"]), 1)
 	enemy_hp -= damage
 	var text := "攻击！造成 %d 伤害" % damage
