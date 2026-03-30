@@ -2,6 +2,7 @@
   "lingquan": {
     "name": "灵泉山",
     "floors": 3,
+    "boss_id": "shimoguai",
     "floor_config": [
       {
         "beast_pool": ["lingtu", "tulingsu"],

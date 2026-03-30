@@ -68,5 +68,19 @@
     "exp": 28,
     "stones_min": 20,
     "stones_max": 40
+  },
+  "shimoguai": {
+    "name": "石魔傀",
+    "element": "earth",
+    "hp": 120,
+    "atk": 16,
+    "def": 10,
+    "drops": [
+      {"item": "recipe_fragment", "chance": 1.0, "count_min": 1, "count_max": 1},
+      {"item": "beast_shimoguai_core", "chance": 1.0, "count_min": 1, "count_max": 2}
+    ],
+    "exp": 60,
+    "stones_min": 50,
+    "stones_max": 80
   }
 }
