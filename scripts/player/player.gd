@@ -187,6 +187,8 @@ func _show_till_fail(tile: Vector2i, tile_world: Vector2) -> void:
 			EventBus.show_floating_text.emit("已经耕过了", tile_world, FAIL_COLOR)
 		elif state == FarmManager.TileState.PLANTED or state == FarmManager.TileState.MATURE:
 			EventBus.show_floating_text.emit("已有作物", tile_world, FAIL_COLOR)
+		elif state == FarmManager.TileState.NONE:
+			EventBus.show_floating_text.emit("需要更高境界才能开垦", tile_world, FAIL_COLOR)
 
 func _show_water_fail(tile: Vector2i, tile_world: Vector2) -> void:
 	var state := FarmManager.get_tile_state(tile)

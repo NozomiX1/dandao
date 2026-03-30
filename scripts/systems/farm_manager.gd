@@ -7,6 +7,7 @@ enum TileState { NONE, TILLED, PLANTED, MATURE }
 enum PlantResult { OK, WRONG_STATE, NO_SEED, OFF_SEASON }
 
 var tiles: Dictionary = {}  # Vector2i -> Dictionary
+var max_plots: int = 6
 
 func _ready() -> void:
 	TimeManager.day_changed.connect(_on_day_changed)
@@ -36,6 +37,12 @@ func till(pos: Vector2i) -> bool:
 	if not is_farmable(pos):
 		return false
 	if get_tile_state(pos) != TileState.NONE:
+		return false
+	var active_count := 0
+	for p in tiles:
+		if tiles[p]["state"] != TileState.NONE:
+			active_count += 1
+	if active_count >= max_plots:
 		return false
 	tiles[pos] = {"state": TileState.TILLED, "herb_id": "", "growth_day": 0.0, "missed_days": 0, "watered_today": false}
 	tile_updated.emit(pos, tiles[pos])
@@ -81,6 +88,9 @@ func harvest(pos: Vector2i) -> Dictionary:
 	tile_updated.emit(pos, tiles[pos])
 	return {"herb_id": herb_id, "quality": quality}
 
+func expand_plots(amount: int) -> void:
+	max_plots += amount
+
 func _on_day_changed(_day: int) -> void:
 	var current_season := TimeManager.get_season()
 	var is_rainy: bool = WeatherManager.is_rainy()
@@ -107,12 +117,18 @@ func get_save_data() -> Dictionary:
 	for pos in tiles:
 		var key := "%d,%d" % [pos.x, pos.y]
 		save[key] = tiles[pos].duplicate()
-	return save
+	return {"tiles": save, "max_plots": max_plots}
 
 func load_save_data(data: Dictionary) -> void:
 	tiles.clear()
-	for key in data:
+	var tiles_data: Dictionary = data.get("tiles", data)
+	for key in tiles_data:
+		if key == "max_plots":
+			continue
 		var parts := (key as String).split(",")
+		if parts.size() < 2:
+			continue
 		var pos := Vector2i(int(parts[0]), int(parts[1]))
-		tiles[pos] = data[key]
+		tiles[pos] = tiles_data[key]
 		tile_updated.emit(pos, tiles[pos])
+	max_plots = data.get("max_plots", 6)
