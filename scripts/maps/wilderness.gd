@@ -14,6 +14,42 @@ func _ready() -> void:
 	WildernessManager.beasts_refreshed.connect(_spawn_beasts)
 	EventBus.battle_ended.connect(_on_battle_ended)
 	_spawn_beasts()
+	_create_realm_entrance()
+
+func _create_realm_entrance() -> void:
+	var entrance := Area2D.new()
+	entrance.position = Vector2(60, 60)
+	entrance.collision_layer = 0
+	entrance.collision_mask = 1
+	add_child(entrance)
+
+	var shape := CollisionShape2D.new()
+	var rect := RectangleShape2D.new()
+	rect.size = Vector2(40, 32)
+	shape.shape = rect
+	entrance.add_child(shape)
+
+	var bg := ColorRect.new()
+	bg.size = Vector2(40, 32)
+	bg.position = Vector2(-20, -16)
+	bg.color = Color(0.2, 0.4, 0.6, 0.5)
+	entrance.add_child(bg)
+
+	var label := Label.new()
+	label.text = "秘境入口"
+	label.add_theme_font_size_override("font_size", UIConfig.font_small)
+	label.add_theme_color_override("font_color", Color(0.6, 0.8, 1.0))
+	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label.position = Vector2(-20, -28)
+	label.size = Vector2(40, 12)
+	entrance.add_child(label)
+
+	entrance.body_entered.connect(func(body: Node2D):
+		if body.is_in_group("player"):
+			EventBus.zone_entered.emit("秘境:灵泉山"))
+	entrance.body_exited.connect(func(body: Node2D):
+		if body.is_in_group("player"):
+			EventBus.zone_exited.emit("秘境:灵泉山"))
 
 func _load_candidate_positions() -> void:
 	_candidate_positions.clear()

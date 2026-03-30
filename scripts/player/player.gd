@@ -108,6 +108,9 @@ func _use_hotbar_item() -> void:
 		if _current_zone.begins_with("灵兽:"):
 			_engage_nearby_beast()
 			return
+		if _current_zone.begins_with("秘境:"):
+			_enter_realm()
+			return
 		match _current_zone:
 			"丹房":
 				EventBus.alchemy_requested.emit()
@@ -225,6 +228,12 @@ func _engage_nearby_beast() -> void:
 		if b.has_method("interact") and position.distance_to(b.position) < 24.0:
 			b.interact()
 			return
+
+func _enter_realm() -> void:
+	if TimeManager.hour >= TimeManager.DAY_END_HOUR - 3:
+		EventBus.show_floating_text.emit("时间不够了", position - Vector2(0, 16), Color(1.0, 0.4, 0.4))
+		return
+	GameManager.call_deferred("change_scene", "res://scenes/maps/secret_realm.tscn", "default_spawn")
 
 func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
 	if not Inventory.remove_item(item_id):
