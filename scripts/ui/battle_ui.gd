@@ -75,7 +75,10 @@ func _on_battle_over(victory: bool, rewards: Dictionary) -> void:
 		result_btn.text = "继续"
 	else:
 		if BattleManager.state == BattleManager.State.DEFEAT:
-			result_label.text = "[color=#ff6666]战败！失去部分采集物…[/color]"
+			if SecretRealmManager.realm_active:
+				result_label.text = "[color=#ff6666]战败！失去部分秘境收获…[/color]"
+			else:
+				result_label.text = "[color=#ff6666]战败！失去部分采集物…[/color]"
 			result_btn.text = "返回"
 		else:
 			result_label.text = "成功逃离战斗"
@@ -83,7 +86,10 @@ func _on_battle_over(victory: bool, rewards: Dictionary) -> void:
 
 func _on_result_close() -> void:
 	if BattleManager.state == BattleManager.State.DEFEAT:
-		BattleManager.apply_defeat_penalty()
+		if SecretRealmManager.realm_active:
+			SecretRealmManager.on_defeat()
+		else:
+			BattleManager.apply_defeat_penalty()
 	BattleManager.state = BattleManager.State.IDLE
 	panel.visible = false
 	get_tree().paused = false
