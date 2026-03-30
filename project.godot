@@ -35,6 +35,7 @@ SecretRealmManager="*res://scripts/systems/secret_realm_manager.gd"
 RandomEventManager="*res://scripts/systems/random_event_manager.gd"
 WeatherManager="*res://scripts/systems/weather_manager.gd"
 CodexManager="*res://scripts/systems/codex_manager.gd"
+AffinityManager="*res://scripts/systems/affinity_manager.gd"
 ShopManager="*res://scripts/systems/shop_manager.gd"
 UIConfig="*res://scripts/ui/ui_config.gd"
 
