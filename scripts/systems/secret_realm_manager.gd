@@ -2,6 +2,7 @@ extends Node
 
 signal floor_started(floor_num: int, floor_name: String)
 signal event_started(event: Dictionary)
+@warning_ignore("unused_signal")
 signal event_completed
 signal floor_completed(floor_num: int, floor_loot: Array)
 signal realm_exited(loot: Array, reason: String)

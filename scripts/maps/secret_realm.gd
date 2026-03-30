@@ -27,7 +27,7 @@ func _ready() -> void:
 		TimeManager.time_changed.emit(TimeManager.hour, TimeManager.minute)
 		TimeManager.phase_changed.emit(TimeManager.get_phase())
 
-func _on_floor_started(floor_num: int, floor_name: String) -> void:
+func _on_floor_started(_floor_num: int, floor_name: String) -> void:
 	floor_label.text = floor_name
 	_clear_dynamic_content()
 	_reset_player_position()
