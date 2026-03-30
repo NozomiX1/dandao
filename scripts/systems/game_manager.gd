@@ -24,6 +24,7 @@ func _ready() -> void:
 		ShopManager.load_save_data(data.get("shop", {}))
 		WeatherManager.load_save_data(data.get("weather", {}))
 		CodexManager.load_save_data(data.get("codex", {}))
+		AffinityManager.load_save_data(data.get("affinity", {}))
 		var saved_scene: String = data.get("scene", "")
 		if saved_scene != "" and saved_scene != "res://scenes/maps/homestead.tscn":
 			call_deferred("change_scene", saved_scene, "")

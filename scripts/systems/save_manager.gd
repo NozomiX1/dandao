@@ -18,6 +18,7 @@ func save_game() -> void:
 		"shop": ShopManager.get_save_data(),
 		"weather": WeatherManager.get_save_data(),
 		"codex": CodexManager.get_save_data(),
+		"affinity": AffinityManager.get_save_data(),
 	}
 	var file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
 	file.store_string(JSON.stringify(data, "\t"))
