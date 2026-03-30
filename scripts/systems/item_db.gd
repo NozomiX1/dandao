@@ -11,6 +11,7 @@ const BEAST_MATERIAL_NAMES := {
 	"beast_hangui_shell": "龟甲片",
 	"beast_tulingsu_whisker": "灵鼠须",
 	"beast_jinfeng_honey": "金蜂蜜",
+	"beast_shimoguai_core": "灵石矿",
 }
 
 func _ready() -> void:
@@ -53,6 +54,8 @@ func get_item_display_name(item_id: String) -> String:
 		return "锄头"
 	if item_id == "watering_can":
 		return "浇水壶"
+	if item_id == "recipe_fragment":
+		return "丹方碎片"
 	if BEAST_MATERIAL_NAMES.has(item_id):
 		return BEAST_MATERIAL_NAMES[item_id]
 	if is_elixir(item_id):
