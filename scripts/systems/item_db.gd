@@ -5,6 +5,12 @@ var herbs: Dictionary = {}
 const QUALITY_NAMES := ["凡品", "良品", "上品", "极品"]
 const QUALITY_MULTIPLIERS := [0.5, 0.75, 1.0, 1.5]
 
+const BEAST_MATERIAL_NAMES := {
+	"beast_lingtu_fur": "灵兔毛",
+	"beast_huoque_feather": "火雀羽",
+	"beast_hangui_shell": "龟甲片",
+}
+
 func _ready() -> void:
 	_load_herbs()
 
@@ -45,6 +51,8 @@ func get_item_display_name(item_id: String) -> String:
 		return "锄头"
 	if item_id == "watering_can":
 		return "浇水壶"
+	if BEAST_MATERIAL_NAMES.has(item_id):
+		return BEAST_MATERIAL_NAMES[item_id]
 	if is_elixir(item_id):
 		return get_elixir_display_name(item_id)
 	if ":" in item_id:
@@ -57,6 +65,9 @@ func get_item_display_name(item_id: String) -> String:
 
 func is_elixir(item_id: String) -> bool:
 	return item_id.begins_with("elixir:")
+
+func is_beast_material(item_id: String) -> bool:
+	return item_id.begins_with("beast_")
 
 func get_elixir_display_name(item_id: String) -> String:
 	var parts: PackedStringArray = item_id.split(":")
