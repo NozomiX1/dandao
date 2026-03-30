@@ -36,7 +36,7 @@ func _on_floor_started(_floor_num: int, floor_name: String) -> void:
 
 func _on_event_started(event: Dictionary) -> void:
 	var event_type: String = event["type"]
-	var floor_cfg: Dictionary = event["floor_config"]
+	var floor_cfg: Dictionary = event.get("floor_config", {})
 	match event_type:
 		"battle":
 			_spawn_realm_beast(floor_cfg)
@@ -44,6 +44,12 @@ func _on_event_started(event: Dictionary) -> void:
 			_spawn_realm_gatherables(floor_cfg)
 		"spring":
 			_do_spring_heal()
+		"treasure":
+			_do_treasure(floor_cfg)
+		"trap":
+			_do_trap()
+		"boss":
+			_spawn_boss(event.get("boss_id", ""))
 
 func _spawn_realm_beast(floor_cfg: Dictionary) -> void:
 	var beast_pool: Array = floor_cfg["beast_pool"]
@@ -96,6 +102,48 @@ func _do_spring_heal() -> void:
 		EventBus.show_floating_text.emit("灵泉恢复！生命 +%d" % heal_amount, player.position - Vector2(0, 16), Color(0.4, 0.9, 1.0))
 	var timer := get_tree().create_timer(1.0)
 	timer.timeout.connect(func(): SecretRealmManager.on_event_complete())
+
+func _do_treasure(floor_cfg: Dictionary) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	var pos := player.position - Vector2(0, 16) if player else Vector2(200, 180)
+	var roll := randf()
+	if roll < 0.33:
+		var amount := randi_range(20, 50)
+		Inventory.add_gold(amount)
+		EventBus.show_floating_text.emit("发现宝箱！获得 %d灵石" % amount, pos, Color(1.0, 0.9, 0.3))
+	elif roll < 0.66:
+		var gather_pool: Array = floor_cfg.get("gather_pool", ["qingzhi"])
+		var herb_id: String = gather_pool[randi() % gather_pool.size()]
+		var seed_id := "seed_" + herb_id
+		SecretRealmManager.add_loot(seed_id, 1)
+		var herb := ItemDB.get_herb(herb_id)
+		EventBus.show_floating_text.emit("发现宝箱！获得 %s种子" % herb.get("name", herb_id), pos, Color(1.0, 0.9, 0.3))
+	else:
+		var gather_pool: Array = floor_cfg.get("gather_pool", ["qingzhi"])
+		var herb_id: String = gather_pool[randi() % gather_pool.size()]
+		var item_key := herb_id + ":2"
+		SecretRealmManager.add_loot(item_key, 1)
+		var herb := ItemDB.get_herb(herb_id)
+		EventBus.show_floating_text.emit("发现宝箱！获得 %s(上品)" % herb.get("name", herb_id), pos, Color(1.0, 0.9, 0.3))
+	var timer2 := get_tree().create_timer(1.0)
+	timer2.timeout.connect(func(): SecretRealmManager.on_event_complete())
+
+func _do_trap() -> void:
+	var damage := 25
+	BattleManager.player_hp = maxi(BattleManager.player_hp - damage, 1)
+	var player := get_tree().get_first_node_in_group("player")
+	var pos := player.position - Vector2(0, 16) if player else Vector2(200, 180)
+	EventBus.show_floating_text.emit("触发陷阱！受到 %d 伤害" % damage, pos, Color(1.0, 0.3, 0.3))
+	var timer3 := get_tree().create_timer(1.0)
+	timer3.timeout.connect(func(): SecretRealmManager.on_event_complete())
+
+func _spawn_boss(boss_id: String) -> void:
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		EventBus.show_floating_text.emit("Boss出现！", player.position - Vector2(0, 16), Color(1.0, 0.3, 0.3))
+	var beast := BEAST_SCENE.instantiate()
+	gather_points.add_child(beast)
+	beast.setup(boss_id, Vector2(200, 140))
 
 func _clear_dynamic_content() -> void:
 	for child in gather_points.get_children():
