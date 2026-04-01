@@ -10,20 +10,26 @@ extends CanvasLayer
 func _ready() -> void:
 	panel.visible = false
 	process_mode = Node.PROCESS_MODE_ALWAYS
-	SecretRealmManager.floor_completed.connect(_on_floor_completed)
+	SecretRealmManager.node_completed.connect(_on_node_completed)
 	continue_btn.pressed.connect(_on_continue)
 	retreat_btn.pressed.connect(_on_retreat)
 
-func _on_floor_completed(floor_num: int, floor_loot: Array) -> void:
-	get_tree().paused = true
-	title_label.text = "%s 第%d层 完成" % [SecretRealmManager.realms[SecretRealmManager.current_realm]["name"], floor_num]
+func _on_node_completed(node: Dictionary, layer_loot: Array) -> void:
+	# Don't show this panel for event nodes (they have their own UI)
+	if node["type"] == "event":
+		return
 
-	if floor_loot.is_empty():
-		floor_loot_label.text = "本层无收获"
+	get_tree().paused = true
+	var node_name: String = _node_type_name(node["type"])
+	var layer_num: int = SecretRealmManager.current_layer + 1
+	title_label.text = "第%d层 %s 完成" % [layer_num, node_name]
+
+	if layer_loot.is_empty():
+		floor_loot_label.text = "本次无收获"
 	else:
-		var text := "[color=#aaffaa]本层获得：[/color]\n"
-		for entry in floor_loot:
-			text += "  %s x%d\n" % [_item_name(entry["item"]), int(entry["count"])]
+		var text := "[color=#aaffaa]本次获得：[/color]\n"
+		for entry in layer_loot:
+			text += "  %s x%d\n" % [ItemDB.get_item_display_name(entry["item"]), int(entry["count"])]
 		floor_loot_label.text = text
 
 	if SecretRealmManager.realm_loot.is_empty():
@@ -31,15 +37,16 @@ func _on_floor_completed(floor_num: int, floor_loot: Array) -> void:
 	else:
 		var text := "[color=#aaaaff]累计获得：[/color]\n"
 		for entry in SecretRealmManager.realm_loot:
-			text += "  %s x%d\n" % [_item_name(entry["item"]), int(entry["count"])]
+			text += "  %s x%d\n" % [ItemDB.get_item_display_name(entry["item"]), int(entry["count"])]
 		total_loot_label.text = text
 
-	if SecretRealmManager.is_final_floor():
+	var is_final := SecretRealmManager.current_layer >= SecretRealmManager.get_total_layers() - 1
+	if is_final:
 		continue_btn.visible = false
 		retreat_btn.text = "带着战利品离开"
 	else:
 		continue_btn.visible = true
-		continue_btn.text = "继续深入（第%d层）" % (floor_num + 1)
+		continue_btn.text = "查看地图"
 		retreat_btn.text = "带着战利品离开"
 
 	panel.visible = true
@@ -47,7 +54,7 @@ func _on_floor_completed(floor_num: int, floor_loot: Array) -> void:
 func _on_continue() -> void:
 	panel.visible = false
 	get_tree().paused = false
-	SecretRealmManager.advance_floor()
+	SecretRealmManager.show_map_requested.emit()
 
 func _on_retreat() -> void:
 	panel.visible = false
@@ -55,8 +62,16 @@ func _on_retreat() -> void:
 	SecretRealmManager.retreat()
 	GameManager.change_scene("res://scenes/maps/wilderness.tscn", "spawn_from_homestead")
 
-func _item_name(item_id: String) -> String:
-	return ItemDB.get_item_display_name(item_id)
+func _node_type_name(node_type: String) -> String:
+	match node_type:
+		"battle": return "战斗"
+		"elite": return "精英战"
+		"gather": return "采集"
+		"spring": return "灵泉"
+		"treasure": return "宝箱"
+		"trap": return "陷阱"
+		"boss": return "Boss"
+		_: return "事件"
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not panel.visible:

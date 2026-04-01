@@ -10,53 +10,66 @@ const GATHER_POSITIONS: Array = [
 
 @onready var floor_label: Label = $FloorLabel
 @onready var gather_points: Node2D = $GatherPoints
+@onready var realm_event_ui: CanvasLayer = $RealmEventUI
 
 var _pending_gather_count: int = 0
 
 func _ready() -> void:
 	GameManager.place_player_at_spawn()
-	SecretRealmManager.floor_started.connect(_on_floor_started)
-	SecretRealmManager.event_started.connect(_on_event_started)
+	SecretRealmManager.node_selected.connect(_on_node_selected)
 	SecretRealmManager.realm_exited.connect(_on_realm_exited)
 	EventBus.battle_ended.connect(_on_battle_ended)
 	get_tree().node_removed.connect(_on_node_removed)
-	_create_exit_zone()
 	if not SecretRealmManager.realm_active:
 		SecretRealmManager.enter_realm("lingquan")
 		TimeManager.hour = mini(TimeManager.hour + 3, TimeManager.DAY_END_HOUR - 1)
 		TimeManager.time_changed.emit(TimeManager.hour, TimeManager.minute)
 		TimeManager.phase_changed.emit(TimeManager.get_phase())
 
-func _on_floor_started(_floor_num: int, floor_name: String) -> void:
-	floor_label.text = floor_name
+func _process(_delta: float) -> void:
+	if realm_event_ui and realm_event_ui.pending_battle_beast != "":
+		var beast_id: String = realm_event_ui.pending_battle_beast
+		realm_event_ui.pending_battle_beast = ""
+		_clear_dynamic_content()
+		var beast := BEAST_SCENE.instantiate()
+		gather_points.add_child(beast)
+		beast.setup(beast_id, Vector2(200, 140))
+
+func _on_node_selected(_layer: int, _index: int, node: Dictionary) -> void:
+	var node_type: String = node["type"]
+	var cfg: Dictionary = SecretRealmManager.get_layer_config_for(SecretRealmManager.current_layer)
+	floor_label.text = "%s 第%d层" % [SecretRealmManager.realms[SecretRealmManager.current_realm]["name"], SecretRealmManager.current_layer + 1]
 	_clear_dynamic_content()
 	_reset_player_position()
-	var timer := get_tree().create_timer(0.5)
-	timer.timeout.connect(func(): SecretRealmManager.start_next_event())
 
-func _on_event_started(event: Dictionary) -> void:
-	var event_type: String = event["type"]
-	var floor_cfg: Dictionary = event.get("floor_config", {})
-	match event_type:
+	match node_type:
 		"battle":
-			_spawn_realm_beast(floor_cfg)
+			_spawn_realm_beast(cfg, false)
+		"elite":
+			_spawn_realm_beast(cfg, true)
 		"gather":
-			_spawn_realm_gatherables(floor_cfg)
+			_spawn_realm_gatherables(cfg)
 		"spring":
 			_do_spring_heal()
 		"treasure":
-			_do_treasure(floor_cfg)
+			_do_treasure(cfg)
 		"trap":
 			_do_trap()
+		"event":
+			var event_id: String = node.get("event_id", "")
+			if event_id != "" and realm_event_ui:
+				realm_event_ui.show_event(event_id)
 		"boss":
-			_spawn_boss(event.get("boss_id", ""))
+			_spawn_boss(node.get("boss_id", ""))
 
-func _spawn_realm_beast(floor_cfg: Dictionary) -> void:
-	var beast_pool: Array = floor_cfg["beast_pool"]
+func _spawn_realm_beast(cfg: Dictionary, is_elite: bool) -> void:
+	var beast_pool: Array = cfg["beast_pool"]
 	var beast_id: String = beast_pool[randi() % beast_pool.size()]
 	var beast := BEAST_SCENE.instantiate()
 	gather_points.add_child(beast)
 	beast.setup(beast_id, Vector2(200, 140))
+	if is_elite:
+		BattleManager.call_deferred("_apply_elite_boost")
 
 func _on_battle_ended(victory: bool) -> void:
 	if not SecretRealmManager.realm_active:
@@ -64,12 +77,14 @@ func _on_battle_ended(victory: bool) -> void:
 	if victory:
 		for child in get_tree().get_nodes_in_group("beast"):
 			child.queue_free()
-		SecretRealmManager.on_event_complete()
+		if realm_event_ui and realm_event_ui.pending_battle_beast != "":
+			realm_event_ui.pending_battle_beast = ""
+		SecretRealmManager.on_node_complete()
 
-func _spawn_realm_gatherables(floor_cfg: Dictionary) -> void:
-	var gather_pool: Array = floor_cfg["gather_pool"]
-	var quality_min: int = int(floor_cfg["gather_quality_min"])
-	var quality_max: int = int(floor_cfg["gather_quality_max"])
+func _spawn_realm_gatherables(cfg: Dictionary) -> void:
+	var gather_pool: Array = cfg["gather_pool"]
+	var quality_min: int = int(cfg["gather_quality_min"])
+	var quality_max: int = int(cfg["gather_quality_max"])
 	var count := randi_range(2, 3)
 	_pending_gather_count = count
 	var positions := GATHER_POSITIONS.duplicate()
@@ -92,7 +107,7 @@ func _on_node_removed(node: Node) -> void:
 func _check_gather_complete() -> void:
 	var remaining := get_tree().get_nodes_in_group("gatherable").size()
 	if remaining <= 0:
-		SecretRealmManager.on_event_complete()
+		SecretRealmManager.on_node_complete()
 
 func _do_spring_heal() -> void:
 	var heal_amount := int(BattleManager.player_max_hp * 0.5)
@@ -101,9 +116,9 @@ func _do_spring_heal() -> void:
 	if player:
 		EventBus.show_floating_text.emit("灵泉恢复！生命 +%d" % heal_amount, player.position - Vector2(0, 16), Color(0.4, 0.9, 1.0))
 	var timer := get_tree().create_timer(1.0)
-	timer.timeout.connect(func(): SecretRealmManager.on_event_complete())
+	timer.timeout.connect(func(): SecretRealmManager.on_node_complete())
 
-func _do_treasure(floor_cfg: Dictionary) -> void:
+func _do_treasure(cfg: Dictionary) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	var pos := player.position - Vector2(0, 16) if player else Vector2(200, 180)
 	var roll := randf()
@@ -112,30 +127,36 @@ func _do_treasure(floor_cfg: Dictionary) -> void:
 		Inventory.add_gold(amount)
 		EventBus.show_floating_text.emit("发现宝箱！获得 %d灵石" % amount, pos, Color(1.0, 0.9, 0.3))
 	elif roll < 0.66:
-		var gather_pool: Array = floor_cfg.get("gather_pool", ["qingzhi"])
+		var gather_pool: Array = cfg.get("gather_pool", ["qingzhi"])
 		var herb_id: String = gather_pool[randi() % gather_pool.size()]
 		var seed_id := "seed_" + herb_id
 		SecretRealmManager.add_loot(seed_id, 1)
 		var herb := ItemDB.get_herb(herb_id)
 		EventBus.show_floating_text.emit("发现宝箱！获得 %s种子" % herb.get("name", herb_id), pos, Color(1.0, 0.9, 0.3))
 	else:
-		var gather_pool: Array = floor_cfg.get("gather_pool", ["qingzhi"])
+		var gather_pool: Array = cfg.get("gather_pool", ["qingzhi"])
 		var herb_id: String = gather_pool[randi() % gather_pool.size()]
 		var item_key := herb_id + ":2"
 		SecretRealmManager.add_loot(item_key, 1)
 		var herb := ItemDB.get_herb(herb_id)
 		EventBus.show_floating_text.emit("发现宝箱！获得 %s(上品)" % herb.get("name", herb_id), pos, Color(1.0, 0.9, 0.3))
-	var timer2 := get_tree().create_timer(1.0)
-	timer2.timeout.connect(func(): SecretRealmManager.on_event_complete())
+	var timer := get_tree().create_timer(1.0)
+	timer.timeout.connect(func(): SecretRealmManager.on_node_complete())
 
 func _do_trap() -> void:
-	var damage := 25
-	BattleManager.player_hp = maxi(BattleManager.player_hp - damage, 1)
+	var roll := randf()
 	var player := get_tree().get_first_node_in_group("player")
 	var pos := player.position - Vector2(0, 16) if player else Vector2(200, 180)
-	EventBus.show_floating_text.emit("触发陷阱！受到 %d 伤害" % damage, pos, Color(1.0, 0.3, 0.3))
-	var timer3 := get_tree().create_timer(1.0)
-	timer3.timeout.connect(func(): SecretRealmManager.on_event_complete())
+	if roll < 0.15:
+		var amount := randi_range(10, 30)
+		Inventory.add_gold(amount)
+		EventBus.show_floating_text.emit("虚惊一场！捡到 %d灵石" % amount, pos, Color(1.0, 0.9, 0.3))
+	else:
+		var damage := randi_range(15, 30)
+		BattleManager.player_hp = maxi(BattleManager.player_hp - damage, 1)
+		EventBus.show_floating_text.emit("触发陷阱！受到 %d 伤害" % damage, pos, Color(1.0, 0.3, 0.3))
+	var timer := get_tree().create_timer(1.0)
+	timer.timeout.connect(func(): SecretRealmManager.on_node_complete())
 
 func _spawn_boss(boss_id: String) -> void:
 	var player := get_tree().get_first_node_in_group("player")
@@ -160,38 +181,3 @@ func _reset_player_position() -> void:
 
 func _on_realm_exited(_loot: Array, _reason: String) -> void:
 	GameManager.change_scene("res://scenes/maps/wilderness.tscn", "spawn_from_homestead")
-
-func _create_exit_zone() -> void:
-	var exit := Area2D.new()
-	exit.position = Vector2(380, 160)
-	exit.collision_layer = 0
-	exit.collision_mask = 1
-	add_child(exit)
-
-	var shape := CollisionShape2D.new()
-	var rect := RectangleShape2D.new()
-	rect.size = Vector2(16, 320)
-	shape.shape = rect
-	exit.add_child(shape)
-
-	var bg := ColorRect.new()
-	bg.size = Vector2(16, 320)
-	bg.position = Vector2(-8, -160)
-	bg.color = Color(0.8, 0.6, 0.2, 0.4)
-	exit.add_child(bg)
-
-	var label := Label.new()
-	label.text = "撤退 →"
-	label.add_theme_font_size_override("font_size", UIConfig.font_small)
-	label.add_theme_color_override("font_color", Color(1.0, 0.9, 0.6))
-	label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	label.position = Vector2(-20, -8)
-	label.size = Vector2(40, 16)
-	exit.add_child(label)
-
-	exit.body_entered.connect(func(body: Node2D):
-		if body.is_in_group("player"):
-			EventBus.zone_entered.emit("秘境:撤退"))
-	exit.body_exited.connect(func(body: Node2D):
-		if body.is_in_group("player"):
-			EventBus.zone_exited.emit("秘境:撤退"))

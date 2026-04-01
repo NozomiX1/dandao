@@ -282,6 +282,17 @@ func _grant_rewards(rewards: Dictionary) -> void:
 						var recipe := AlchemyManager.get_recipe(rid)
 						action_resolved.emit("领悟新丹方：%s！" % recipe.get("name", rid), Color(1.0, 0.9, 0.3))
 
+func _apply_elite_boost() -> void:
+	# Called after battle starts for elite encounters
+	enemy_hp = int(ceil(enemy_hp * 1.5))
+	enemy_data["hp"] = enemy_hp
+	enemy_data["atk"] = int(ceil(float(enemy_data["atk"]) * 1.5))
+	# Double drop counts for elite
+	if enemy_data.has("drops"):
+		for drop in enemy_data["drops"]:
+			drop["count_min"] = int(drop.get("count_min", 1)) * 2
+			drop["count_max"] = int(drop.get("count_max", 1)) * 2
+
 func apply_defeat_penalty() -> void:
 	var total := WildernessManager.collected_today.size()
 	var to_remove := int(ceil(total * 0.5))
