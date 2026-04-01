@@ -120,7 +120,7 @@ func _do_spring_heal() -> void:
 
 func _do_treasure(cfg: Dictionary) -> void:
 	var player := get_tree().get_first_node_in_group("player")
-	var pos := player.position - Vector2(0, 16) if player else Vector2(200, 180)
+	var pos: Vector2 = player.position - Vector2(0, 16) if player else Vector2(200, 180)
 	var roll := randf()
 	if roll < 0.33:
 		var amount := randi_range(20, 50)
@@ -146,7 +146,7 @@ func _do_treasure(cfg: Dictionary) -> void:
 func _do_trap() -> void:
 	var roll := randf()
 	var player := get_tree().get_first_node_in_group("player")
-	var pos := player.position - Vector2(0, 16) if player else Vector2(200, 180)
+	var pos: Vector2 = player.position - Vector2(0, 16) if player else Vector2(200, 180)
 	if roll < 0.15:
 		var amount := randi_range(10, 30)
 		Inventory.add_gold(amount)
