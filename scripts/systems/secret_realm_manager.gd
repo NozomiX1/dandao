@@ -1,26 +1,26 @@
 extends Node
 
-signal floor_started(floor_num: int, floor_name: String)
-signal event_started(event: Dictionary)
-@warning_ignore("unused_signal")
-signal event_completed
-signal floor_completed(floor_num: int, floor_loot: Array)
+signal map_generated(realm_name: String)
+signal node_selected(layer: int, index: int, node: Dictionary)
+signal node_completed(node: Dictionary, layer_loot: Array)
 signal realm_exited(loot: Array, reason: String)
+signal show_map_requested
 
 var realms: Dictionary = {}
+var realm_events: Dictionary = {}
 
+# --- Run state ---
 var realm_active: bool = false
 var current_realm: String = ""
-var current_floor: int = 0
-var max_floors: int = 0
+var realm_map: Array = []       # Array of layers, each layer = Array of node dicts
+var realm_edges: Array = []     # Array of layers, each = Array of edge dicts {from, to}
+var current_layer: int = -1
+var current_node_index: int = -1
+var visited_nodes: Array = []   # Array of {layer, index}
 var realm_loot: Array = []
-var floor_loot: Array = []
-
-var floor_events: Array = []
-var current_event_index: int = -1
-var spring_used: bool = false
-var battle_occurred: bool = false
-var boss_pending: bool = false
+var layer_loot: Array = []
+var spring_count: int = 0
+const MAX_SPRINGS := 2
 
 func _ready() -> void:
 	_load_data()
@@ -28,112 +28,26 @@ func _ready() -> void:
 func _load_data() -> void:
 	var file := FileAccess.open("res://data/realms.json", FileAccess.READ)
 	realms = JSON.parse_string(file.get_as_text())
+	file.close()
+	var efile := FileAccess.open("res://data/realm_events.json", FileAccess.READ)
+	realm_events = JSON.parse_string(efile.get_as_text())
+	efile.close()
+
+# =========== Enter / Exit ===========
 
 func enter_realm(realm_id: String) -> void:
 	current_realm = realm_id
-	var realm: Dictionary = realms[realm_id]
-	max_floors = int(realm["floors"])
-	current_floor = 0
 	realm_loot = []
-	spring_used = false
-	battle_occurred = false
+	layer_loot = []
+	spring_count = 0
+	current_layer = -1
+	current_node_index = -1
+	visited_nodes = []
 	realm_active = true
+	_generate_map()
 	EventBus.realm_entered.emit(realm_id)
-	advance_floor()
-
-func advance_floor() -> void:
-	current_floor += 1
-	floor_loot = []
-	floor_events = generate_events(current_floor - 1)
-	current_event_index = -1
-	var realm: Dictionary = realms[current_realm]
-	var floor_name := "%s 第%d层" % [realm["name"], current_floor]
-	floor_started.emit(current_floor, floor_name)
-
-func generate_events(floor_index: int) -> Array:
-	var events: Array = []
-	var pool: Array = []
-	pool.append({"type": "battle", "weight": 35})
-	pool.append({"type": "gather", "weight": 30})
-	if not spring_used:
-		pool.append({"type": "spring", "weight": 15})
-	pool.append({"type": "treasure", "weight": 10})
-	pool.append({"type": "trap", "weight": 10})
-
-	for i in range(2):
-		var picked := _weighted_pick(pool)
-		events.append({"type": picked})
-		if picked == "spring":
-			spring_used = true
-			pool = pool.filter(func(e: Dictionary): return e["type"] != "spring")
-
-	if current_floor >= max_floors and not battle_occurred:
-		var has_battle := false
-		for e in events:
-			if e["type"] == "battle":
-				has_battle = true
-				break
-		if not has_battle:
-			events[0] = {"type": "battle"}
-
-	for e in events:
-		if e["type"] == "battle":
-			battle_occurred = true
-			break
-
-	var realm: Dictionary = realms[current_realm]
-	var floor_cfg: Dictionary = realm["floor_config"][floor_index]
-	for e in events:
-		e["floor_config"] = floor_cfg
-
-	return events
-
-func _weighted_pick(pool: Array) -> String:
-	var total_weight: int = 0
-	for entry in pool:
-		total_weight += int(entry["weight"])
-	var roll := randi() % total_weight
-	var cumulative: int = 0
-	for entry in pool:
-		cumulative += int(entry["weight"])
-		if roll < cumulative:
-			return entry["type"]
-	return pool[0]["type"]
-
-func start_next_event() -> void:
-	current_event_index += 1
-	if current_event_index >= floor_events.size():
-		if is_final_floor() and not boss_pending:
-			var realm: Dictionary = realms[current_realm]
-			var boss_id: String = realm.get("boss_id", "")
-			if boss_id != "":
-				boss_pending = true
-				var boss_event := {"type": "boss", "boss_id": boss_id}
-				event_started.emit(boss_event)
-				return
-		floor_completed.emit(current_floor, floor_loot)
-		return
-	var event: Dictionary = floor_events[current_event_index]
-	event_started.emit(event)
-
-func on_event_complete() -> void:
-	start_next_event()
-
-func add_loot(item_id: String, count: int = 1) -> void:
-	for entry in floor_loot:
-		if entry["item"] == item_id:
-			entry["count"] += count
-			_add_to_realm_loot(item_id, count)
-			return
-	floor_loot.append({"item": item_id, "count": count})
-	_add_to_realm_loot(item_id, count)
-
-func _add_to_realm_loot(item_id: String, count: int) -> void:
-	for entry in realm_loot:
-		if entry["item"] == item_id:
-			entry["count"] += count
-			return
-	realm_loot.append({"item": item_id, "count": count})
+	var realm: Dictionary = realms[realm_id]
+	map_generated.emit(realm["name"])
 
 func retreat() -> void:
 	_grant_loot(realm_loot)
@@ -162,6 +76,70 @@ func on_defeat() -> void:
 	_reset()
 	realm_exited.emit(loot_copy, "defeat")
 
+# =========== Node Selection ===========
+
+func select_node(layer: int, index: int) -> void:
+	current_layer = layer
+	current_node_index = index
+	layer_loot = []
+	visited_nodes.append({"layer": layer, "index": index})
+	var node: Dictionary = realm_map[layer][index]
+	node_selected.emit(layer, index, node)
+
+func on_node_complete() -> void:
+	var node: Dictionary = realm_map[current_layer][current_node_index]
+	node_completed.emit(node, layer_loot)
+
+func get_reachable_nodes(layer: int) -> Array:
+	# Returns indices of nodes in `layer` reachable from current position
+	if layer == 0:
+		# All layer-0 nodes are reachable at start
+		var result: Array = []
+		for i in range(realm_map[0].size()):
+			result.append(i)
+		return result
+	if current_layer < 0:
+		return []
+	# Find edges from (current_layer, current_node_index) to layer
+	var result: Array = []
+	for edge in realm_edges[current_layer]:
+		if int(edge["from"]) == current_node_index:
+			result.append(int(edge["to"]))
+	return result
+
+func is_node_visited(layer: int, index: int) -> bool:
+	for v in visited_nodes:
+		if int(v["layer"]) == layer and int(v["index"]) == index:
+			return true
+	return false
+
+func get_total_layers() -> int:
+	return realm_map.size()
+
+func get_layer_config_for(layer: int) -> Dictionary:
+	var realm: Dictionary = realms[current_realm]
+	var configs: Array = realm["layer_config"]
+	var config_index := mini(layer / 2, configs.size() - 1)
+	return configs[config_index]
+
+# =========== Loot ===========
+
+func add_loot(item_id: String, count: int = 1) -> void:
+	for entry in layer_loot:
+		if entry["item"] == item_id:
+			entry["count"] += count
+			_add_to_realm_loot(item_id, count)
+			return
+	layer_loot.append({"item": item_id, "count": count})
+	_add_to_realm_loot(item_id, count)
+
+func _add_to_realm_loot(item_id: String, count: int) -> void:
+	for entry in realm_loot:
+		if entry["item"] == item_id:
+			entry["count"] += count
+			return
+	realm_loot.append({"item": item_id, "count": count})
+
 func _grant_loot(loot: Array) -> void:
 	for entry in loot:
 		var item_id: String = entry["item"]
@@ -170,18 +148,153 @@ func _grant_loot(loot: Array) -> void:
 		if ItemDB.is_beast_material(item_id):
 			AlchemyManager.check_material_unlocks(item_id)
 
+# =========== Map Generation ===========
+
+func _generate_map() -> void:
+	var realm: Dictionary = realms[current_realm]
+	var layers_count: int = int(realm["layers"])
+	var nodes_per: Array = realm["nodes_per_layer"]
+	realm_map = []
+	realm_edges = []
+
+	# Generate nodes per layer
+	for layer_i in range(layers_count):
+		var node_count: int = int(nodes_per[layer_i])
+		var layer_nodes: Array = []
+		if layer_i == layers_count - 1:
+			# Boss layer
+			layer_nodes.append({"type": "boss", "boss_id": realm["boss_id"]})
+		else:
+			for _n in range(node_count):
+				var node_type := _pick_node_type(layer_i, layers_count, layer_nodes)
+				var node := {"type": node_type}
+				if node_type == "event":
+					node["event_id"] = _pick_random_event()
+				layer_nodes.append(node)
+		realm_map.append(layer_nodes)
+
+	# Generate edges between adjacent layers
+	for layer_i in range(layers_count - 1):
+		var from_count: int = realm_map[layer_i].size()
+		var to_count: int = realm_map[layer_i + 1].size()
+		var edges: Array = _generate_layer_edges(from_count, to_count)
+		realm_edges.append(edges)
+	# Last layer has no outgoing edges
+	realm_edges.append([])
+
+func _pick_node_type(layer_i: int, total_layers: int, existing_nodes: Array) -> String:
+	var realm: Dictionary = realms[current_realm]
+	var configs: Array = realm["layer_config"]
+	var config_index := mini(layer_i / 2, configs.size() - 1)
+	var cfg: Dictionary = configs[config_index]
+	var allowed: Array = cfg["allowed_types"]
+
+	# Build weighted pool from allowed types
+	var pool: Array = []
+	var weights := {
+		"battle": 30, "elite": 10, "gather": 25,
+		"spring": 8, "treasure": 12, "trap": 5, "event": 15
+	}
+	for t in allowed:
+		pool.append({"type": t, "weight": weights.get(t, 10)})
+
+	# Constraints: no elite on layers 0-1
+	if layer_i <= 1:
+		pool = pool.filter(func(e: Dictionary): return e["type"] != "elite")
+	# No trap on layer 0
+	if layer_i == 0:
+		pool = pool.filter(func(e: Dictionary): return e["type"] != "trap")
+	# Spring limit
+	if spring_count >= MAX_SPRINGS:
+		pool = pool.filter(func(e: Dictionary): return e["type"] != "spring")
+	# Avoid duplicate types in same layer
+	var existing_types: Array = []
+	for n in existing_nodes:
+		existing_types.append(n["type"])
+	pool = pool.filter(func(e: Dictionary): return not existing_types.has(e["type"]))
+	# Layer 5 (index 5) should have at least one elite or trap — handled by pool bias
+	if layer_i == total_layers - 2 and existing_nodes.is_empty():
+		# Force elite or trap for first node of second-to-last layer
+		var forced: Array = pool.filter(func(e: Dictionary): return e["type"] == "elite" or e["type"] == "trap")
+		if not forced.is_empty():
+			pool = forced
+
+	if pool.is_empty():
+		return "battle"
+
+	var picked := _weighted_pick(pool)
+	if picked == "spring":
+		spring_count += 1
+	return picked
+
+func _weighted_pick(pool: Array) -> String:
+	var total_weight: int = 0
+	for entry in pool:
+		total_weight += int(entry["weight"])
+	if total_weight <= 0:
+		return pool[0]["type"]
+	var roll := randi() % total_weight
+	var cumulative: int = 0
+	for entry in pool:
+		cumulative += int(entry["weight"])
+		if roll < cumulative:
+			return entry["type"]
+	return pool[0]["type"]
+
+func _pick_random_event() -> String:
+	var keys: Array = realm_events.keys()
+	return keys[randi() % keys.size()]
+
+func _generate_layer_edges(from_count: int, to_count: int) -> Array:
+	# Ensure every from-node has at least 1 out-edge, every to-node has at least 1 in-edge
+	var edges: Array = []
+	var to_covered: Array = []
+	to_covered.resize(to_count)
+	to_covered.fill(false)
+	var from_covered: Array = []
+	from_covered.resize(from_count)
+	from_covered.fill(false)
+
+	# Step 1: Ensure each from-node has at least one edge
+	for f in range(from_count):
+		# Connect to a "natural" target (proportional position), with slight randomness
+		var base_t: int = clampi(roundi(float(f) / maxi(from_count - 1, 1) * (to_count - 1)), 0, to_count - 1)
+		edges.append({"from": f, "to": base_t})
+		from_covered[f] = true
+		to_covered[base_t] = true
+
+	# Step 2: Ensure each to-node has at least one in-edge
+	for t in range(to_count):
+		if to_covered[t]:
+			continue
+		var base_f: int = clampi(roundi(float(t) / maxi(to_count - 1, 1) * (from_count - 1)), 0, from_count - 1)
+		edges.append({"from": base_f, "to": t})
+		to_covered[t] = true
+
+	# Step 3: Add a few random cross-edges for branching (30% chance per from-node)
+	for f in range(from_count):
+		if randf() < 0.3:
+			var t := randi() % to_count
+			var already := false
+			for e in edges:
+				if int(e["from"]) == f and int(e["to"]) == t:
+					already = true
+					break
+			if not already:
+				edges.append({"from": f, "to": t})
+
+	return edges
+
+# =========== Reset ===========
+
 func _reset() -> void:
 	realm_active = false
 	current_realm = ""
-	current_floor = 0
-	max_floors = 0
+	realm_map = []
+	realm_edges = []
+	current_layer = -1
+	current_node_index = -1
+	visited_nodes = []
 	realm_loot = []
-	floor_loot = []
-	floor_events = []
-	current_event_index = -1
-	spring_used = false
-	battle_occurred = false
-	boss_pending = false
-
-func is_final_floor() -> bool:
-	return current_floor >= max_floors
+	layer_loot = []
+	spring_count = 0
