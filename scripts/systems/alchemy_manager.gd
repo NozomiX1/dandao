@@ -5,12 +5,16 @@ var discovered: Dictionary = {}
 var unlocked_recipes: Array = []
 var proficiency: Dictionary = {}
 var proficiency_levels: Array = []
+var furnace_data: Dictionary = {}
+var current_furnace: String = "stone"
+const FURNACE_ORDER := ["stone", "copper", "silver", "gold"]
 
 const DEFAULT_UNLOCKED := ["peiyuan", "cuihuo", "shengxi", "runze", "gutu"]
 
 func _ready() -> void:
 	_load_recipes()
 	_load_alchemy_data()
+	_load_furnace_data()
 
 func _load_recipes() -> void:
 	var file := FileAccess.open("res://data/recipes.json", FileAccess.READ)
@@ -20,6 +24,40 @@ func _load_alchemy_data() -> void:
 	var file := FileAccess.open("res://data/alchemy.json", FileAccess.READ)
 	var data: Dictionary = JSON.parse_string(file.get_as_text())
 	proficiency_levels = data.get("proficiency_levels", [])
+
+func _load_furnace_data() -> void:
+	var file := FileAccess.open("res://data/furnaces.json", FileAccess.READ)
+	furnace_data = JSON.parse_string(file.get_as_text())
+
+func get_furnace_bonus() -> int:
+	return int(furnace_data[current_furnace].get("quality_bonus", 0))
+
+func get_green_size() -> float:
+	return float(furnace_data[current_furnace].get("green_size", 0.15))
+
+func get_furnace_name() -> String:
+	return furnace_data[current_furnace].get("name", "石炉")
+
+func can_buy_furnace(furnace_id: String) -> bool:
+	if furnace_id == current_furnace:
+		return false
+	if furnace_id not in furnace_data:
+		return false
+	var req_realm: int = int(furnace_data[furnace_id].get("required_realm", 0))
+	if CultivationManager.level < req_realm:
+		return false
+	var current_idx: int = FURNACE_ORDER.find(current_furnace)
+	var target_idx: int = FURNACE_ORDER.find(furnace_id)
+	return target_idx > current_idx
+
+func buy_furnace(furnace_id: String) -> bool:
+	if not can_buy_furnace(furnace_id):
+		return false
+	var cost: int = int(furnace_data[furnace_id].get("cost", 0))
+	if not Inventory.spend_gold(cost):
+		return false
+	current_furnace = furnace_id
+	return true
 
 func find_recipe(herb_a: String, herb_b: String) -> String:
 	for recipe_id in recipes:
@@ -40,7 +78,8 @@ func calculate_quality(recipe_id: String, quality_a: int, quality_b: int, fire_m
 	var element_mod := get_element_modifier(recipe_id)
 	var realm_bonus := CultivationManager.get_alchemy_bonus()
 	var prof_bonus := get_proficiency_bonus(recipe_id)
-	var final_quality := roundi(avg_quality) + element_mod + fire_modifier + realm_bonus + prof_bonus
+	var furnace_bonus := get_furnace_bonus()
+	var final_quality := roundi(avg_quality) + element_mod + fire_modifier + realm_bonus + prof_bonus + furnace_bonus
 	return clampi(final_quality, 0, 3)
 
 func discover(recipe_id: String) -> bool:
@@ -121,6 +160,7 @@ func get_save_data() -> Dictionary:
 		"discovered": discovered.duplicate(),
 		"unlocked_recipes": unlocked_recipes.duplicate(),
 		"proficiency": proficiency.duplicate(),
+		"current_furnace": current_furnace,
 	}
 
 func load_save_data(data: Dictionary) -> void:
@@ -129,3 +169,4 @@ func load_save_data(data: Dictionary) -> void:
 	if unlocked_recipes.is_empty():
 		unlocked_recipes = DEFAULT_UNLOCKED.duplicate()
 	proficiency = data.get("proficiency", {})
+	current_furnace = data.get("current_furnace", "stone")

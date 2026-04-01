@@ -1,0 +1,6 @@
+{
+  "stone":  {"name": "石炉", "quality_bonus": 0, "green_size": 0.15, "required_realm": 0, "cost": 0},
+  "copper": {"name": "铜炉", "quality_bonus": 0, "green_size": 0.18, "required_realm": 1, "cost": 500},
+  "silver": {"name": "银炉", "quality_bonus": 1, "green_size": 0.21, "required_realm": 2, "cost": 1200},
+  "gold":   {"name": "金炉", "quality_bonus": 1, "green_size": 0.25, "required_realm": 3, "cost": 2500}
+}
