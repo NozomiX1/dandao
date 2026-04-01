@@ -1,0 +1,46 @@
+{
+  "fang_lao": {
+    "required_affinity": 30,
+    "spawn_chance": 0.5,
+    "templates": [
+      {
+        "type": "deliver_elixir",
+        "recipe_pool": ["peiyuan", "cuihuo", "shengxi", "ningshen"],
+        "count_range": [1, 2],
+        "min_quality": 1,
+        "deadline_days": 3,
+        "reward_range": [80, 150],
+        "bonus_reward": {"type": "recipe_fragment", "count": 1}
+      }
+    ]
+  },
+  "yao_po": {
+    "required_affinity": 30,
+    "spawn_chance": 0.5,
+    "templates": [
+      {
+        "type": "deliver_herb",
+        "herb_pool": ["qingzhi", "chiyan", "yuehua", "houtu", "jinfeng"],
+        "count_range": [2, 4],
+        "min_quality": 0,
+        "deadline_days": 2,
+        "reward_range": [50, 100],
+        "bonus_reward": {"type": "rare_seed", "pool": ["seed_zi_lingzhi", "seed_hanbinglian", "seed_jiuyang"], "count": 1}
+      }
+    ]
+  },
+  "elder": {
+    "required_affinity": 30,
+    "spawn_chance": 0.5,
+    "templates": [
+      {
+        "type": "slay_beast",
+        "beast_pool": ["hanbinglang", "chiyanhu", "cuiyu_qilin"],
+        "count_range": [1, 2],
+        "deadline_days": 4,
+        "reward_range": [100, 200],
+        "bonus_reward": {"type": "cultivation_exp", "amount_range": [500, 1000]}
+      }
+    ]
+  }
+}
