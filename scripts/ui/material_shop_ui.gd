@@ -130,6 +130,56 @@ func _refresh() -> void:
 
 			item_list.add_child(row)
 
+	# Furnace upgrades
+	var has_furnace_section := false
+	for furnace_id in AlchemyManager.FURNACE_ORDER:
+		if furnace_id == "stone":
+			continue
+		var fdata: Dictionary = AlchemyManager.furnace_data.get(furnace_id, {})
+		var req_realm: int = int(fdata.get("required_realm", 0))
+		if CultivationManager.level < req_realm:
+			continue
+		if not has_furnace_section:
+			has_furnace_section = true
+			item_list.add_child(HSeparator.new())
+			var header := Label.new()
+			header.text = "— 炉鼎 —"
+			header.add_theme_font_size_override("font_size", UIConfig.font_small)
+			header.add_theme_color_override("font_color", Color(1.0, 0.7, 0.3))
+			header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			item_list.add_child(header)
+
+		var fname: String = fdata.get("name", furnace_id)
+		var cost: int = int(fdata.get("cost", 0))
+		var can_buy := AlchemyManager.can_buy_furnace(furnace_id)
+
+		var row := HBoxContainer.new()
+		var name_label := Label.new()
+		name_label.text = fname
+		name_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+
+		var price_label := Label.new()
+		if not can_buy:
+			price_label.text = "已拥有"
+			price_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+		else:
+			price_label.text = "%d灵石" % cost
+		price_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
+		row.add_child(price_label)
+
+		if can_buy:
+			var btn := Button.new()
+			btn.text = "购买"
+			btn.add_theme_font_size_override("font_size", UIConfig.font_small)
+			btn.disabled = Inventory.gold < cost
+			var fid: String = furnace_id
+			btn.pressed.connect(func(): _buy_furnace(fid))
+			row.add_child(btn)
+
+		item_list.add_child(row)
+
 func _buy_herb(herb_id: String, price: int) -> void:
 	if not Inventory.spend_gold(price):
 		return
@@ -151,6 +201,15 @@ func _buy_seed(seed_id: String, price: int) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		EventBus.show_floating_text.emit("购入 %s种子" % herb.get("name", ""), player.position - Vector2(0, 16), Color(0.5, 0.9, 0.4))
+	_refresh()
+
+func _buy_furnace(furnace_id: String) -> void:
+	if not AlchemyManager.buy_furnace(furnace_id):
+		return
+	var fname: String = AlchemyManager.get_furnace_name()
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		EventBus.show_floating_text.emit("获得 %s" % fname, player.position - Vector2(0, 16), Color(1.0, 0.7, 0.3))
 	_refresh()
 
 func _show_gift_list() -> void:
