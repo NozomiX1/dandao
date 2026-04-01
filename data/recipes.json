@@ -5,7 +5,8 @@
     "element_relation": "clash",
     "base_sale": 120,
     "fire_targets": [0.4, 0.7],
-    "effect": {"type": "cultivation", "base_exp": 40}
+    "effect": {"type": "cultivation", "base_exp": 40},
+    "mutant_effect": {"type": "cultivation", "base_exp": 80}
   },
   "cuihuo": {
     "name": "淬火丹",
@@ -13,7 +14,8 @@
     "element_relation": "clash",
     "base_sale": 130,
     "fire_targets": [0.5, 0.8],
-    "effect": {"type": "cultivation", "base_exp": 45}
+    "effect": {"type": "cultivation", "base_exp": 45},
+    "mutant_effect": {"type": "cultivation", "base_exp": 90}
   },
   "shengxi": {
     "name": "生息丹",
@@ -21,7 +23,8 @@
     "element_relation": "synergy",
     "base_sale": 150,
     "fire_targets": [0.3, 0.6],
-    "effect": {"type": "cultivation", "base_exp": 50}
+    "effect": {"type": "cultivation", "base_exp": 50},
+    "mutant_effect": {"type": "cultivation", "base_exp": 100}
   },
   "runze": {
     "name": "润泽丹",
@@ -29,7 +32,8 @@
     "element_relation": "synergy",
     "base_sale": 140,
     "fire_targets": [0.35, 0.65],
-    "effect": {"type": "cultivation", "base_exp": 48}
+    "effect": {"type": "cultivation", "base_exp": 48},
+    "mutant_effect": {"type": "cultivation", "base_exp": 96}
   },
   "gutu": {
     "name": "固土丹",
@@ -37,7 +41,8 @@
     "element_relation": "synergy",
     "base_sale": 160,
     "fire_targets": [0.45, 0.75],
-    "effect": {"type": "cultivation", "base_exp": 55}
+    "effect": {"type": "cultivation", "base_exp": 55},
+    "mutant_effect": {"type": "cultivation", "base_exp": 110}
   },
   "ningshen": {
     "name": "凝神丹",
@@ -46,6 +51,7 @@
     "base_sale": 300,
     "fire_targets": [0.42, 0.62],
     "effect": {"type": "cultivation", "base_exp": 100},
+    "mutant_effect": {"type": "cultivation", "base_exp": 200},
     "locked": true
   },
   "lieyan": {
@@ -55,6 +61,7 @@
     "base_sale": 350,
     "fire_targets": [0.48, 0.68],
     "effect": {"type": "cultivation", "base_exp": 120},
+    "mutant_effect": {"type": "cultivation", "base_exp": 240},
     "locked": true
   },
   "xuanbing": {
@@ -64,6 +71,7 @@
     "base_sale": 320,
     "fire_targets": [0.50, 0.72],
     "effect": {"type": "cultivation", "base_exp": 100},
+    "mutant_effect": {"type": "cultivation", "base_exp": 200},
     "locked": true
   },
   "tiandi": {
@@ -73,6 +81,7 @@
     "base_sale": 500,
     "fire_targets": [0.52, 0.70],
     "effect": {"type": "cultivation", "base_exp": 150},
+    "mutant_effect": {"type": "cultivation", "base_exp": 300},
     "locked": true
   },
   "guiyuan": {
@@ -82,6 +91,7 @@
     "base_sale": 280,
     "fire_targets": [0.40, 0.60],
     "effect": {"type": "cultivation", "base_exp": 95},
+    "mutant_effect": {"type": "cultivation", "base_exp": 190},
     "locked": true
   },
   "huichun": {
@@ -91,6 +101,7 @@
     "base_sale": 180,
     "fire_targets": [0.45, 0.65],
     "effect": {"type": "heal", "amount": 30},
+    "mutant_effect": {"type": "heal", "amount": 60},
     "locked": true
   },
   "cuiti": {
@@ -100,6 +111,7 @@
     "base_sale": 200,
     "fire_targets": [0.50, 0.70],
     "effect": {"type": "def_buff", "amount": 5, "turns": 3},
+    "mutant_effect": {"type": "def_buff", "amount": 10, "turns": 3},
     "locked": true
   },
   "liegong": {
@@ -109,6 +121,7 @@
     "base_sale": 200,
     "fire_targets": [0.48, 0.68],
     "effect": {"type": "atk_buff", "amount": 5, "turns": 3, "element": "fire"},
+    "mutant_effect": {"type": "atk_buff", "amount": 10, "turns": 3, "element": "fire"},
     "locked": true
   },
   "shouling": {
@@ -118,6 +131,7 @@
     "base_sale": 250,
     "fire_targets": [0.46, 0.66],
     "effect": {"type": "cultivation", "base_exp": 80},
+    "mutant_effect": {"type": "cultivation", "base_exp": 160},
     "locked": true
   },
   "fengsui": {
@@ -127,6 +141,7 @@
     "base_sale": 400,
     "fire_targets": [0.50, 0.65],
     "effect": {"type": "cultivation", "base_exp": 130},
+    "mutant_effect": {"type": "cultivation", "base_exp": 260},
     "locked": true
   },
   "muling": {
@@ -136,6 +151,7 @@
     "base_sale": 190,
     "fire_targets": [0.46, 0.66],
     "effect": {"type": "atk_element_buff", "element": "wood", "turns": 3},
+    "mutant_effect": {"type": "atk_element_buff", "element": "wood", "turns": 5},
     "locked": true
   },
   "shuijing": {
@@ -145,6 +161,7 @@
     "base_sale": 190,
     "fire_targets": [0.46, 0.66],
     "effect": {"type": "atk_element_buff", "element": "water", "turns": 3},
+    "mutant_effect": {"type": "atk_element_buff", "element": "water", "turns": 5},
     "locked": true
   },
   "houtu_dan": {
@@ -154,6 +171,7 @@
     "base_sale": 190,
     "fire_targets": [0.46, 0.66],
     "effect": {"type": "atk_element_buff", "element": "earth", "turns": 3},
+    "mutant_effect": {"type": "atk_element_buff", "element": "earth", "turns": 5},
     "locked": true
   },
   "jinfeng_dan": {
@@ -163,6 +181,27 @@
     "base_sale": 190,
     "fire_targets": [0.46, 0.66],
     "effect": {"type": "atk_element_buff", "element": "metal", "turns": 3},
+    "mutant_effect": {"type": "atk_element_buff", "element": "metal", "turns": 5},
+    "locked": true
+  },
+  "jinsui": {
+    "name": "金髓丹",
+    "materials": ["shenjinshi", "jinfeng"],
+    "element_relation": "synergy",
+    "base_sale": 320,
+    "fire_targets": [0.48, 0.70],
+    "effect": {"type": "cultivation", "base_exp": 110},
+    "mutant_effect": {"type": "cultivation", "base_exp": 220},
+    "locked": true
+  },
+  "diling": {
+    "name": "地灵丹",
+    "materials": ["wangyoucao", "houtu"],
+    "element_relation": "synergy",
+    "base_sale": 320,
+    "fire_targets": [0.44, 0.68],
+    "effect": {"type": "cultivation", "base_exp": 110},
+    "mutant_effect": {"type": "cultivation", "base_exp": 220},
     "locked": true
   }
 }
