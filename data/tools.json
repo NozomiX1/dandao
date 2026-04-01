@@ -1,0 +1,5 @@
+{
+  "iron_sickle":   {"name": "铁镰",   "quality_bonus": 0, "rare_bonus": 0.0,  "required_realm": 0, "cost": 0},
+  "silver_sickle": {"name": "灵银镰", "quality_bonus": 1, "rare_bonus": 0.0,  "required_realm": 1, "cost": 600},
+  "dark_sickle":   {"name": "玄铁镰", "quality_bonus": 1, "rare_bonus": 0.15, "required_realm": 2, "cost": 1500}
+}
