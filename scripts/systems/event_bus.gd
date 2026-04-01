@@ -11,8 +11,6 @@ signal market_requested
 @warning_ignore("unused_signal")
 signal alchemy_requested
 @warning_ignore("unused_signal")
-signal herb_shop_requested
-@warning_ignore("unused_signal")
 signal meditate_requested
 @warning_ignore("unused_signal")
 signal show_floating_text(text: String, world_pos: Vector2, color: Color)
