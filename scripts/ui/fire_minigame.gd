@@ -4,10 +4,10 @@ signal minigame_finished(fire_modifier: int)
 
 const BAR_HEIGHT: float = 100.0
 const BAR_WIDTH: float = 12.0
-const GREEN_SIZE: float = 0.15
 const YELLOW_SIZE: float = 0.10
 const SPEED_GENTLE: float = 0.4
 const SPEED_FIERCE: float = 0.8
+var green_size: float = 0.15
 
 @onready var panel: PanelContainer = $Panel
 @onready var bar_bg: ColorRect = $Panel/MarginContainer/VBoxContainer/BarArea/BarBG
@@ -25,6 +25,7 @@ var _active: bool = false
 var _stage_results: Array[int] = []
 
 func start(fire_targets: Array) -> void:
+	green_size = AlchemyManager.get_green_size()
 	_fire_targets = fire_targets
 	_current_stage = 0
 	_flame_pos = 0.0
@@ -37,10 +38,10 @@ func _setup_stage() -> void:
 	var target: float = _fire_targets[_current_stage]
 	_flame_pos = 0.0
 
-	var green_top := target + GREEN_SIZE / 2.0
-	var green_bot := target - GREEN_SIZE / 2.0
+	var green_top := target + green_size / 2.0
+	var green_bot := target - green_size / 2.0
 	green_zone.position.y = (1.0 - green_top) * BAR_HEIGHT
-	green_zone.size.y = GREEN_SIZE * BAR_HEIGHT
+	green_zone.size.y = green_size * BAR_HEIGHT
 
 	yellow_zone_top.position.y = (1.0 - green_top - YELLOW_SIZE) * BAR_HEIGHT
 	yellow_zone_top.size.y = YELLOW_SIZE * BAR_HEIGHT
@@ -77,10 +78,10 @@ func _lock_fire() -> void:
 	var target: float = _fire_targets[_current_stage]
 	var dist := absf(_flame_pos - target)
 	var result: int
-	if dist <= GREEN_SIZE / 2.0:
+	if dist <= green_size / 2.0:
 		result = 1
 		hint_label.text = "妙！"
-	elif dist <= GREEN_SIZE / 2.0 + YELLOW_SIZE:
+	elif dist <= green_size / 2.0 + YELLOW_SIZE:
 		result = 0
 		hint_label.text = "尚可"
 	else:
