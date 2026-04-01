@@ -1,10 +1,11 @@
 extends CanvasLayer
 
-const NODE_RADIUS := 12
-const LAYER_SPACING := 36
-const NODE_SPACING := 60
-const MAP_MARGIN_TOP := 30
-const MAP_MARGIN_BOTTOM := 40
+const NODE_RADIUS := 10
+const LAYER_SPACING := 32
+const NODE_SPACING := 50
+const MAP_MARGIN_TOP := 20
+const MAP_MARGIN_BOTTOM := 30
+const MAP_MARGIN_LEFT := 24
 
 const NODE_COLORS := {
 	"battle": Color(0.9, 0.3, 0.3),
@@ -88,8 +89,9 @@ func _calculate_positions() -> void:
 		# Y: bottom = layer 0, top = layer N-1
 		var y: float = area_size.y - MAP_MARGIN_BOTTOM - layer_i * LAYER_SPACING
 		var positions: Array = []
+		var usable_width: float = area_size.x - MAP_MARGIN_LEFT
 		var total_width: float = (count - 1) * NODE_SPACING
-		var start_x: float = (area_size.x - total_width) / 2.0
+		var start_x: float = MAP_MARGIN_LEFT + (usable_width - total_width) / 2.0
 		for n in range(count):
 			positions.append(Vector2(start_x + n * NODE_SPACING, y))
 		_node_positions.append(positions)
