@@ -140,13 +140,20 @@ func player_use_elixir(item_id: String) -> void:
 	Inventory.remove_item(item_id)
 	var parts: PackedStringArray = item_id.split(":")
 	var recipe_id: String = parts[1]
-	var quality := int(parts[2])
+	var quality_str: String = parts[2]
+	var is_mutant := quality_str == "mutant"
 	var recipe := AlchemyManager.get_recipe(recipe_id)
-	var effect: Dictionary = recipe.get("effect", {})
+	var effect: Dictionary
+	if is_mutant:
+		effect = AlchemyManager.get_mutant_effect(recipe_id)
+	else:
+		effect = recipe.get("effect", {})
 	var effect_type: String = effect.get("type", "cultivation")
 	var recipe_name: String = recipe.get("name", recipe_id)
+	if is_mutant:
+		recipe_name += "·异"
 	var quality_mult := [0.5, 0.75, 1.0, 1.5]
-	var mult: float = quality_mult[clampi(quality, 0, 3)]
+	var mult: float = 1.5 if is_mutant else quality_mult[clampi(int(quality_str), 0, 3)]
 
 	match effect_type:
 		"heal":
