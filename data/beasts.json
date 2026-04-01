@@ -82,5 +82,33 @@
     "exp": 60,
     "stones_min": 50,
     "stones_max": 80
+  },
+  "youmingshe": {
+    "name": "幽冥蛇",
+    "element": "water",
+    "hp": 60,
+    "atk": 13,
+    "def": 4,
+    "drops": [
+      {"item": "beast_youmingshe_scale", "chance": 1.0, "count_min": 1, "count_max": 2},
+      {"item": "seed_yuehua", "chance": 0.15, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 30,
+    "stones_min": 25,
+    "stones_max": 45
+  },
+  "duzhangchan": {
+    "name": "毒瘴蟾",
+    "element": "wood",
+    "hp": 65,
+    "atk": 9,
+    "def": 7,
+    "drops": [
+      {"item": "beast_duzhangchan_gland", "chance": 1.0, "count_min": 1, "count_max": 2},
+      {"item": "seed_qingzhi", "chance": 0.15, "count_min": 1, "count_max": 1}
+    ],
+    "exp": 28,
+    "stones_min": 20,
+    "stones_max": 40
   }
 }
