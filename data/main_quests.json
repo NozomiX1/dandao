@@ -23,8 +23,9 @@
   {
     "id": "main_03",
     "description": "采集3株紫灵芝",
-    "type": "gather_herb",
+    "type": "deliver_herb",
     "target": "zi_lingzhi",
+    "min_quality": 0,
     "count": 3,
     "reward": {"type": "spirit_stones", "value": 500},
     "dialog_before": "灵山之中有奇草，可愿为老夫寻来？",
