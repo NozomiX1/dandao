@@ -13,14 +13,14 @@
         "allowed_types": ["battle", "gather", "event", "spring", "treasure"]
       },
       {
-        "beast_pool": ["lingtu", "huoque", "tulingsu"],
+        "beast_pool": ["lingtu", "huoque", "tulingsu", "duzhangchan"],
         "gather_pool": ["chiyan", "houtu", "zi_lingzhi"],
         "gather_quality_min": 1,
         "gather_quality_max": 2,
         "allowed_types": ["battle", "gather", "event", "spring", "treasure", "trap", "elite"]
       },
       {
-        "beast_pool": ["huoque", "hangui", "jinfeng"],
+        "beast_pool": ["huoque", "hangui", "jinfeng", "youmingshe", "duzhangchan"],
         "gather_pool": ["zi_lingzhi", "jiuyang", "hanbinglian"],
         "gather_quality_min": 2,
         "gather_quality_max": 3,
