@@ -7,6 +7,9 @@ var active_items: Dictionary = {}  # "x,y" -> {herb_id: String, quality: String}
 var collected_today: Array = []
 var active_beasts: Dictionary = {}  # "x,y" -> beast_id
 var defeated_today: Array = []
+var tool_data: Dictionary = {}
+var current_tool: String = "iron_sickle"
+const TOOL_ORDER := ["iron_sickle", "silver_sickle", "dark_sickle"]
 
 const SPAWN_MIN: int = 4
 const SPAWN_MAX: int = 6
@@ -24,6 +27,7 @@ const QUALITY_WEIGHTS := {
 
 func _ready() -> void:
 	TimeManager.day_changed.connect(_on_day_changed)
+	_load_tool_data()
 
 func refresh(candidate_positions: Array) -> void:
 	active_items.clear()
@@ -33,6 +37,7 @@ func refresh(candidate_positions: Array) -> void:
 	var spawn_min := SPAWN_MIN
 	var spawn_max := SPAWN_MAX
 	var rare_chance := RARE_CHANCE
+	rare_chance += get_rare_bonus()
 	if WeatherManager.is_foggy():
 		spawn_min += 1
 		spawn_max += 2
@@ -72,6 +77,7 @@ func collect(pos: Vector2) -> Dictionary:
 		var rain_herb := ItemDB.get_herb(item.herb_id)
 		if rain_herb.get("element", "") == "water":
 			quality_index = mini(quality_index + 1, 3)
+	quality_index = clampi(quality_index + get_tool_bonus(), 0, 3)
 	Inventory.add_herb(item.herb_id, quality_index)
 	var herb := ItemDB.get_herb(item.herb_id)
 	var herb_element: String = herb.get("element", "")
@@ -154,12 +160,47 @@ func _pos_key(pos: Vector2) -> String:
 func _on_day_changed(_day: int) -> void:
 	pass
 
+func _load_tool_data() -> void:
+	var file := FileAccess.open("res://data/tools.json", FileAccess.READ)
+	tool_data = JSON.parse_string(file.get_as_text())
+
+func get_tool_bonus() -> int:
+	return int(tool_data[current_tool].get("quality_bonus", 0))
+
+func get_rare_bonus() -> float:
+	return float(tool_data[current_tool].get("rare_bonus", 0.0))
+
+func get_tool_name() -> String:
+	return tool_data[current_tool].get("name", "铁镰")
+
+func can_buy_tool(tool_id: String) -> bool:
+	if tool_id == current_tool:
+		return false
+	if tool_id not in tool_data:
+		return false
+	var req_realm: int = int(tool_data[tool_id].get("required_realm", 0))
+	if CultivationManager.level < req_realm:
+		return false
+	var current_idx: int = TOOL_ORDER.find(current_tool)
+	var target_idx: int = TOOL_ORDER.find(tool_id)
+	return target_idx > current_idx
+
+func buy_tool(tool_id: String) -> bool:
+	if not can_buy_tool(tool_id):
+		return false
+	var cost: int = int(tool_data[tool_id].get("cost", 0))
+	if not Inventory.spend_gold(cost):
+		return false
+	current_tool = tool_id
+	return true
+
 func get_save_data() -> Dictionary:
 	return {
 		"active_items": active_items.duplicate(true),
 		"collected_today": collected_today.duplicate(),
 		"active_beasts": active_beasts.duplicate(true),
 		"defeated_today": defeated_today.duplicate(),
+		"current_tool": current_tool,
 	}
 
 func load_save_data(data: Dictionary) -> void:
@@ -167,3 +208,4 @@ func load_save_data(data: Dictionary) -> void:
 	collected_today = data.get("collected_today", [])
 	active_beasts = data.get("active_beasts", {})
 	defeated_today = data.get("defeated_today", [])
+	current_tool = data.get("current_tool", "iron_sickle")
