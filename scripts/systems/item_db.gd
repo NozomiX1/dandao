@@ -12,6 +12,8 @@ const BEAST_MATERIAL_NAMES := {
 	"beast_tulingsu_whisker": "灵鼠须",
 	"beast_jinfeng_honey": "金蜂蜜",
 	"beast_shimoguai_core": "灵石矿",
+	"beast_youmingshe_scale": "幽蛇鳞",
+	"beast_duzhangchan_gland": "蟾毒腺",
 }
 
 func _ready() -> void:
