@@ -202,6 +202,7 @@ func _check_enemy_dead() -> void:
 		state = State.VICTORY
 		var rewards := _calc_rewards()
 		_grant_rewards(rewards)
+		EventBus.beast_defeated.emit(enemy_id)
 		battle_over.emit(true, rewards)
 		EventBus.battle_ended.emit(true)
 	else:
