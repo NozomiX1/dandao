@@ -8,6 +8,7 @@ var proficiency_levels: Array = []
 var furnace_data: Dictionary = {}
 var current_furnace: String = "stone"
 const FURNACE_ORDER := ["stone", "copper", "silver", "gold"]
+const MUTANT_CHANCE := 0.02
 
 const DEFAULT_UNLOCKED := ["peiyuan", "cuihuo", "shengxi", "runze", "gutu"]
 
@@ -58,6 +59,17 @@ func buy_furnace(furnace_id: String) -> bool:
 		return false
 	current_furnace = furnace_id
 	return true
+
+func roll_mutation() -> String:
+	if randf() >= MUTANT_CHANCE:
+		return "none"
+	if randf() < 0.5:
+		return "quality"
+	return "special"
+
+func get_mutant_effect(recipe_id: String) -> Dictionary:
+	var recipe: Dictionary = recipes.get(recipe_id, {})
+	return recipe.get("mutant_effect", recipe.get("effect", {}))
 
 func find_recipe(herb_a: String, herb_b: String) -> String:
 	for recipe_id in recipes:
