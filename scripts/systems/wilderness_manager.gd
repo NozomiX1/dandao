@@ -13,7 +13,7 @@ const SPAWN_MAX: int = 6
 const RARE_CHANCE: float = 0.3
 const BEAST_MIN: int = 1
 const BEAST_MAX: int = 3
-const BEAST_WEIGHTS := {"lingtu": 0.35, "huoque": 0.2, "hangui": 0.15, "tulingsu": 0.2, "jinfeng": 0.1}
+const BEAST_WEIGHTS := {"lingtu": 0.27, "huoque": 0.17, "hangui": 0.13, "tulingsu": 0.17, "jinfeng": 0.1, "youmingshe": 0.08, "duzhangchan": 0.08}
 
 const QUALITY_WEIGHTS := {
 	"common": 0.50,
