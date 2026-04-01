@@ -7,6 +7,7 @@ extends CanvasLayer
 @onready var result_label: Label = $Panel/MarginContainer/VBoxContainer/ResultLabel
 @onready var recipe_list: VBoxContainer = $Panel/MarginContainer/VBoxContainer/ScrollContainer/RecipeList
 @onready var close_btn: Button = $Panel/MarginContainer/VBoxContainer/CloseBtn
+@onready var title_label: Label = $Panel/MarginContainer/VBoxContainer/TitleLabel
 @onready var fire_minigame: CanvasLayer = $FireMinigame
 
 var _slot_a: String = ""
@@ -33,6 +34,7 @@ func _open() -> void:
 	_quality_a = 0
 	_quality_b = 0
 	result_label.text = ""
+	title_label.text = "炼丹炉 [%s]" % AlchemyManager.get_furnace_name()
 	result_label.remove_theme_color_override("font_color")
 	_update_slots()
 	_update_recipe_book()
