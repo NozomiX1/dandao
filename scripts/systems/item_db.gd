@@ -81,14 +81,25 @@ func get_elixir_display_name(item_id: String) -> String:
 	if parts.size() < 3:
 		return item_id
 	var recipe_id: String = parts[1]
-	var quality := int(parts[2])
+	var quality_str: String = parts[2]
 	var recipe := AlchemyManager.get_recipe(recipe_id)
+	if quality_str == "mutant":
+		return "%s·异" % recipe.get("name", recipe_id)
+	var quality := int(quality_str)
 	return "%s(%s)" % [recipe.get("name", recipe_id), get_quality_name(quality)]
 
 func get_elixir_sale_price(recipe_id: String, quality: int) -> int:
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var base: int = recipe.get("base_sale", 0)
 	var price := int(base * QUALITY_MULTIPLIERS[clampi(quality, 0, 3)])
+	if RandomEventManager.is_sanxiu_visit_active(recipe_id):
+		price *= 3
+	return price
+
+func get_mutant_sale_price(recipe_id: String) -> int:
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var base: int = recipe.get("base_sale", 0)
+	var price := base * 2
 	if RandomEventManager.is_sanxiu_visit_active(recipe_id):
 		price *= 3
 	return price
