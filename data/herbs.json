@@ -81,5 +81,23 @@
     "base_sale": 100,
     "seasons": ["summer"],
     "wild_only": true
+  },
+  "shenjinshi": {
+    "name": "深金石",
+    "element": "metal",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 95,
+    "seasons": ["autumn", "winter"],
+    "wild_only": true
+  },
+  "wangyoucao": {
+    "name": "忘忧草",
+    "element": "earth",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 85,
+    "seasons": ["spring", "summer"],
+    "wild_only": true
   }
 }
