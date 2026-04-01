@@ -180,6 +180,56 @@ func _refresh() -> void:
 
 		item_list.add_child(row)
 
+	# Gathering tool upgrades
+	var has_tool_section := false
+	for tool_id in WildernessManager.TOOL_ORDER:
+		if tool_id == "iron_sickle":
+			continue
+		var tdata: Dictionary = WildernessManager.tool_data.get(tool_id, {})
+		var req_realm: int = int(tdata.get("required_realm", 0))
+		if CultivationManager.level < req_realm:
+			continue
+		if not has_tool_section:
+			has_tool_section = true
+			item_list.add_child(HSeparator.new())
+			var header := Label.new()
+			header.text = "— 采集工具 —"
+			header.add_theme_font_size_override("font_size", UIConfig.font_small)
+			header.add_theme_color_override("font_color", Color(0.3, 0.9, 0.6))
+			header.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			item_list.add_child(header)
+
+		var tname: String = tdata.get("name", tool_id)
+		var cost: int = int(tdata.get("cost", 0))
+		var can_buy := WildernessManager.can_buy_tool(tool_id)
+
+		var row := HBoxContainer.new()
+		var name_label := Label.new()
+		name_label.text = tname
+		name_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
+		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		row.add_child(name_label)
+
+		var price_label := Label.new()
+		if not can_buy:
+			price_label.text = "已拥有"
+			price_label.add_theme_color_override("font_color", Color(0.6, 0.6, 0.6))
+		else:
+			price_label.text = "%d灵石" % cost
+		price_label.add_theme_font_size_override("font_size", UIConfig.font_normal)
+		row.add_child(price_label)
+
+		if can_buy:
+			var btn := Button.new()
+			btn.text = "购买"
+			btn.add_theme_font_size_override("font_size", UIConfig.font_small)
+			btn.disabled = Inventory.gold < cost
+			var tid: String = tool_id
+			btn.pressed.connect(func(): _buy_tool(tid))
+			row.add_child(btn)
+
+		item_list.add_child(row)
+
 func _buy_herb(herb_id: String, price: int) -> void:
 	if not Inventory.spend_gold(price):
 		return
@@ -210,6 +260,15 @@ func _buy_furnace(furnace_id: String) -> void:
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
 		EventBus.show_floating_text.emit("获得 %s" % fname, player.position - Vector2(0, 16), Color(1.0, 0.7, 0.3))
+	_refresh()
+
+func _buy_tool(tool_id: String) -> void:
+	if not WildernessManager.buy_tool(tool_id):
+		return
+	var tname: String = WildernessManager.get_tool_name()
+	var player := get_tree().get_first_node_in_group("player")
+	if player:
+		EventBus.show_floating_text.emit("获得 %s" % tname, player.position - Vector2(0, 16), Color(0.3, 0.9, 0.6))
 	_refresh()
 
 func _show_gift_list() -> void:
