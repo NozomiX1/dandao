@@ -170,6 +170,7 @@ func _on_close() -> void:
 	panel.visible = false
 	get_tree().paused = false
 	SecretRealmManager.on_node_complete()
+	SecretRealmManager.show_map_requested.emit()
 
 func _unhandled_input(event: InputEvent) -> void:
 	if not panel.visible:
