@@ -1,0 +1,111 @@
+{
+  "sanxiu_encounter": {
+    "name": "遇到散修",
+    "description": "一名散修在前方修炼，注意到了你的到来。",
+    "options": [
+      {
+        "text": "切磋一番",
+        "type": "battle_reward",
+        "reward": {"type": "exp", "amount": 30}
+      },
+      {
+        "text": "互通有无",
+        "type": "item",
+        "reward": {"type": "random_herb", "count": 1}
+      },
+      {
+        "text": "各走各路",
+        "type": "nothing"
+      }
+    ]
+  },
+  "ancient_stele": {
+    "name": "残碑参悟",
+    "description": "路边立着一块刻满古文的残碑，隐隐散发灵力波动。",
+    "options": [
+      {
+        "text": "参悟碑文",
+        "type": "gamble",
+        "success_chance": 0.7,
+        "success_reward": {"type": "exp", "amount": 40},
+        "fail_penalty": {"type": "damage", "percent": 20}
+      },
+      {
+        "text": "抄录碑文",
+        "type": "item",
+        "reward": {"type": "recipe_fragment", "count": 1}
+      },
+      {
+        "text": "不理会",
+        "type": "nothing"
+      }
+    ]
+  },
+  "spirit_fruit_tree": {
+    "name": "灵果树",
+    "description": "发现一棵结满果实的灵果树，果实散发诱人香气。",
+    "options": [
+      {
+        "text": "摘取果实",
+        "type": "gamble",
+        "success_chance": 0.6,
+        "success_reward": {"type": "heal", "percent": 30},
+        "fail_penalty": {"type": "battle"}
+      },
+      {
+        "text": "在树下修炼",
+        "type": "reward",
+        "reward": {"type": "exp", "amount": 20}
+      },
+      {
+        "text": "离开",
+        "type": "nothing"
+      }
+    ]
+  },
+  "fog_fork": {
+    "name": "迷雾岔路",
+    "description": "浓雾弥漫，前方隐约有两条小径。",
+    "options": [
+      {
+        "text": "左边小径",
+        "type": "gamble",
+        "success_chance": 0.5,
+        "success_reward": {"type": "gold", "amount_min": 30, "amount_max": 60},
+        "fail_penalty": {"type": "damage", "amount": 25}
+      },
+      {
+        "text": "右边小径",
+        "type": "gamble",
+        "success_chance": 0.6,
+        "success_reward": {"type": "random_herb", "count": 1},
+        "fail_penalty": {"type": "damage", "amount": 15}
+      },
+      {
+        "text": "原地等雾散",
+        "type": "nothing"
+      }
+    ]
+  },
+  "wounded_beast": {
+    "name": "受伤的灵兽",
+    "description": "一只受伤的灵兽蜷缩在角落，警惕地看着你。",
+    "options": [
+      {
+        "text": "用丹药救治",
+        "type": "spend_item",
+        "cost": {"type": "any_elixir", "count": 1},
+        "reward": {"type": "beast_material", "count": 2}
+      },
+      {
+        "text": "趁虚击杀",
+        "type": "item",
+        "reward": {"type": "beast_material", "count": 1}
+      },
+      {
+        "text": "绕道而行",
+        "type": "nothing"
+      }
+    ]
+  }
+}

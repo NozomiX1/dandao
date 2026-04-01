@@ -1,26 +1,30 @@
 {
   "lingquan": {
     "name": "灵泉山",
-    "floors": 3,
+    "layers": 7,
     "boss_id": "shimoguai",
-    "floor_config": [
+    "nodes_per_layer": [2, 3, 3, 3, 2, 2, 1],
+    "layer_config": [
       {
         "beast_pool": ["lingtu", "tulingsu"],
         "gather_pool": ["qingzhi", "chiyan"],
-        "gather_quality_min": 1,
-        "gather_quality_max": 2
+        "gather_quality_min": 0,
+        "gather_quality_max": 1,
+        "allowed_types": ["battle", "gather", "event", "spring", "treasure"]
       },
       {
         "beast_pool": ["lingtu", "huoque", "tulingsu"],
         "gather_pool": ["chiyan", "houtu", "zi_lingzhi"],
-        "gather_quality_min": 2,
-        "gather_quality_max": 3
+        "gather_quality_min": 1,
+        "gather_quality_max": 2,
+        "allowed_types": ["battle", "gather", "event", "spring", "treasure", "trap", "elite"]
       },
       {
         "beast_pool": ["huoque", "hangui", "jinfeng"],
         "gather_pool": ["zi_lingzhi", "jiuyang", "hanbinglian"],
         "gather_quality_min": 2,
-        "gather_quality_max": 3
+        "gather_quality_max": 3,
+        "allowed_types": ["battle", "gather", "event", "trap", "elite"]
       }
     ]
   }
