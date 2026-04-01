@@ -135,25 +135,50 @@ func _on_fire_finished(fire_modifier: int) -> void:
 	var qa: int = _quality_a if _quality_a >= 0 else 2
 	var qb: int = _quality_b if _quality_b >= 0 else 2
 	var quality := AlchemyManager.calculate_quality(recipe_id, qa, qb, fire_modifier)
-	Inventory.add_elixir(recipe_id, quality)
+	var recipe := AlchemyManager.get_recipe(recipe_id)
+	var recipe_name: String = recipe.get("name", recipe_id)
+
+	var mutation := AlchemyManager.roll_mutation()
+	var is_mutant_special := false
+
+	if mutation == "quality":
+		quality = 3
+	elif mutation == "special":
+		is_mutant_special = true
+
+	if is_mutant_special:
+		Inventory.add_item("elixir:" + recipe_id + ":mutant")
+		Hotbar.add_to_hotbar("elixir:" + recipe_id + ":mutant")
+	else:
+		Inventory.add_elixir(recipe_id, quality)
+		Hotbar.add_to_hotbar("elixir:" + recipe_id + ":" + str(quality))
+
 	CodexManager.record_brew(recipe_id)
-	var elixir_key := "elixir:" + recipe_id + ":" + str(quality)
-	Hotbar.add_to_hotbar(elixir_key)
 	EventBus.action_performed.emit("brew", Vector2i.ZERO)
 	var is_new := AlchemyManager.discover(recipe_id)
 	var prof_level_up := AlchemyManager.add_proficiency(recipe_id)
-	var recipe := AlchemyManager.get_recipe(recipe_id)
-	var quality_name := ItemDB.get_quality_name(quality)
-	if is_new:
-		_set_result("新丹方！%s(%s)" % [recipe.get("name", ""), quality_name], Color(1, 0.9, 0.3))
+
+	if is_mutant_special:
+		_set_result("变异！%s·异" % recipe_name, Color(1.0, 0.85, 0.2))
+	elif mutation == "quality":
+		_set_result("变异！极品 %s" % recipe_name, Color(1.0, 0.85, 0.2))
+	elif is_new:
+		var quality_name := ItemDB.get_quality_name(quality)
+		_set_result("新丹方！%s(%s)" % [recipe_name, quality_name], Color(1, 0.9, 0.3))
 	elif prof_level_up >= 0:
 		var prof_name := AlchemyManager.get_proficiency_name(recipe_id)
-		_set_result("丹术精进：%s！%s(%s)" % [prof_name, recipe.get("name", ""), quality_name], Color(0.6, 0.9, 1.0))
+		var quality_name := ItemDB.get_quality_name(quality)
+		_set_result("丹术精进：%s！%s(%s)" % [prof_name, recipe_name, quality_name], Color(0.6, 0.9, 1.0))
 	else:
-		_set_result("炼成 %s(%s)" % [recipe.get("name", ""), quality_name], Color(0.4, 1, 0.5))
+		var quality_name := ItemDB.get_quality_name(quality)
+		_set_result("炼成 %s(%s)" % [recipe_name, quality_name], Color(0.4, 1, 0.5))
+
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
-		EventBus.show_floating_text.emit("炼成 %s" % recipe.get("name", ""), player.position - Vector2(0, 16), Color(0.9, 0.6, 1.0))
+		if mutation != "none":
+			EventBus.show_floating_text.emit("变异！", player.position - Vector2(0, 16), Color(1.0, 0.85, 0.2))
+		else:
+			EventBus.show_floating_text.emit("炼成 %s" % recipe_name, player.position - Vector2(0, 16), Color(0.9, 0.6, 1.0))
 	_slot_a = ""
 	_slot_b = ""
 	_update_slots()
