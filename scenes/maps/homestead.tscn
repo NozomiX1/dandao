@@ -15,7 +15,6 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/market.tscn" id="12_market"]
 [ext_resource type="PackedScene" path="res://scenes/ui/day_summary.tscn" id="13_summary"]
 [ext_resource type="PackedScene" path="res://scenes/ui/alchemy.tscn" id="14_alchemy"]
-[ext_resource type="PackedScene" path="res://scenes/ui/herb_shop.tscn" id="15_herbshop"]
 [ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="16_floattext"]
 [ext_resource type="PackedScene" path="res://scenes/ui/meditate.tscn" id="17_meditate"]
 [ext_resource type="Script" uid="uid://bcqkwqdage38c" path="res://scripts/maps/map_exit_zone.gd" id="18_2dlsw"]
@@ -138,8 +137,6 @@ script = ExtResource("4_daynight")
 [node name="DaySummary" parent="." unique_id=547945549 instance=ExtResource("13_summary")]
 
 [node name="Alchemy" parent="." unique_id=942434633 instance=ExtResource("14_alchemy")]
-
-[node name="HerbShop" parent="." unique_id=907650606 instance=ExtResource("15_herbshop")]
 
 [node name="Meditate" parent="." unique_id=267598616 instance=ExtResource("17_meditate")]
 
