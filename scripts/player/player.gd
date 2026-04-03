@@ -243,6 +243,13 @@ func _enter_realm() -> void:
 	if TimeManager.hour >= TimeManager.DAY_END_HOUR - 3:
 		EventBus.show_floating_text.emit("时间不够了", position - Vector2(0, 16), Color(1.0, 0.4, 0.4))
 		return
+	if _current_zone == "秘境:毒瘴林":
+		if CultivationManager.level < 2:
+			EventBus.show_floating_text.emit("瘴气太浓，修为不足以抵御", position - Vector2(0, 16), Color(1.0, 0.4, 0.4))
+			return
+		SecretRealmManager.enter_realm("duzhanglin")
+	else:
+		SecretRealmManager.enter_realm("lingquan")
 	GameManager.call_deferred("change_scene", "res://scenes/maps/secret_realm.tscn", "default_spawn")
 
 func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
