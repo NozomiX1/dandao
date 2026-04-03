@@ -1,10 +1,10 @@
 extends CanvasLayer
 
 const NODE_RADIUS := 10
-const LAYER_SPACING := 32
+const LAYER_SPACING := 26
 const NODE_SPACING := 50
-const MAP_MARGIN_TOP := 20
-const MAP_MARGIN_BOTTOM := 30
+const MAP_MARGIN_TOP := 12
+const MAP_MARGIN_BOTTOM := 16
 const MAP_MARGIN_LEFT := 24
 
 const NODE_COLORS := {
