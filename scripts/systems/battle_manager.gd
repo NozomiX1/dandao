@@ -22,6 +22,7 @@ var def_buff: int = 0
 var def_buff_turns: int = 0
 var player_atk_element: String = ""
 var atk_element_turns: int = 0
+var miasma_immune_turns: int = 0
 
 var enemy_id: String = ""
 var enemy_data: Dictionary = {}
@@ -47,12 +48,18 @@ func start_battle(beast_id: String) -> void:
 	enemy_data = beasts[beast_id]
 	enemy_hp = int(enemy_data["hp"])
 	_calc_player_stats()
+	# Apply miasma ATK penalty
+	if SecretRealmManager.miasma_enabled:
+		var penalty: float = SecretRealmManager.get_miasma_atk_penalty()
+		if penalty > 0.0:
+			player_atk = int(player_atk * (1.0 - penalty))
 	atk_buff = 0
 	atk_buff_turns = 0
 	def_buff = 0
 	def_buff_turns = 0
 	player_atk_element = ""
 	atk_element_turns = 0
+	miasma_immune_turns = 0
 	state = State.PLAYER_TURN
 	turn_started.emit(true)
 
@@ -182,6 +189,19 @@ func player_use_elixir(item_id: String) -> void:
 			var elem_names := {"wood": "木", "fire": "火", "water": "水", "earth": "土", "metal": "金"}
 			var elem_name: String = elem_names.get(player_atk_element, "")
 			action_resolved.emit("服用%s！攻击附带%s属性（%d回合）" % [recipe_name, elem_name, atk_element_turns], Color(0.9, 0.7, 1.0))
+		"clear_miasma":
+			var amount := int(int(effect.get("amount", 20)) * mult)
+			SecretRealmManager.reduce_miasma(amount)
+			action_resolved.emit("服用%s！瘴气值 -%d" % [recipe_name, amount], Color(0.5, 1.0, 0.8))
+		"miasma_immunity":
+			miasma_immune_turns = int(effect.get("turns", 3))
+			action_resolved.emit("服用%s！免疫瘴气伤害（%d回合）" % [recipe_name, miasma_immune_turns], Color(0.5, 1.0, 0.8))
+		"heal_and_atk":
+			var heal := int(int(effect.get("heal", 0)) * mult)
+			player_hp = mini(player_hp + heal, player_max_hp)
+			atk_buff = int(int(effect.get("atk_amount", 0)) * mult)
+			atk_buff_turns = int(effect.get("turns", 3))
+			action_resolved.emit("服用%s！恢复 %d 生命，攻击力 +%d（%d回合）" % [recipe_name, heal, atk_buff, atk_buff_turns], Color(1.0, 0.8, 0.3))
 		_:
 			# cultivation elixirs used in battle -> heal based on base_exp
 			var base_exp: int = int(effect.get("base_exp", 0))
@@ -232,6 +252,13 @@ func enemy_act() -> void:
 	var beast_name: String = enemy_data.get("name", enemy_id)
 	action_resolved.emit("%s 攻击！受到 %d 伤害" % [beast_name, damage], Color(1.0, 0.4, 0.4))
 	_tick_buffs()
+	# Miasma HP tick
+	if SecretRealmManager.miasma_enabled and miasma_immune_turns <= 0:
+		var tick_percent: float = SecretRealmManager.get_miasma_hp_tick_percent()
+		if tick_percent > 0.0:
+			var miasma_dmg := maxi(int(player_max_hp * tick_percent), 1)
+			player_hp -= miasma_dmg
+			action_resolved.emit("瘴气侵蚀！受到 %d 伤害" % miasma_dmg, Color(0.6, 0.2, 0.8))
 	if player_hp <= 0:
 		player_hp = 0
 		state = State.DEFEAT
@@ -257,6 +284,10 @@ func _tick_buffs() -> void:
 		if atk_element_turns <= 0:
 			player_atk_element = ""
 			action_resolved.emit("属性附魔消退", Color(0.6, 0.6, 0.6))
+	if miasma_immune_turns > 0:
+		miasma_immune_turns -= 1
+		if miasma_immune_turns <= 0:
+			action_resolved.emit("抗瘴效果消退", Color(0.6, 0.6, 0.6))
 
 func _calc_rewards() -> Dictionary:
 	var rewards := {"items": [], "stones": 0, "exp": 0}
