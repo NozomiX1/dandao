@@ -107,5 +107,70 @@
         "type": "nothing"
       }
     ]
+  },
+  "poison_spring": {
+    "name": "毒泉",
+    "description": "一汪泛着紫色光芒的泉水，散发着诡异的气息。",
+    "options": [
+      {
+        "text": "饮用泉水",
+        "type": "gamble",
+        "success_chance": 0.6,
+        "success_reward": {"type": "heal", "percent": 30},
+        "fail_penalty": {"type": "miasma", "amount": 15}
+      },
+      {
+        "text": "采集泉水",
+        "type": "item",
+        "reward": {"type": "random_herb", "count": 1}
+      },
+      {
+        "text": "离开",
+        "type": "nothing"
+      }
+    ]
+  },
+  "rotten_garden": {
+    "name": "腐朽药园",
+    "description": "林中发现一片荒废的药园，杂草丛生，但隐约能辨认出一些药材。",
+    "options": [
+      {
+        "text": "深入搜寻",
+        "type": "gamble",
+        "success_chance": 0.7,
+        "success_reward": {"type": "random_herb", "count": 1},
+        "fail_penalty": {"type": "miasma", "amount": 10}
+      },
+      {
+        "text": "仔细辨认采集",
+        "type": "item",
+        "reward": {"type": "random_herb", "count": 1}
+      },
+      {
+        "text": "离开",
+        "type": "nothing"
+      }
+    ]
+  },
+  "poisoned_cultivator": {
+    "name": "中毒的修士",
+    "description": "一名修士倒在路边，面色发紫，中了瘴毒。",
+    "options": [
+      {
+        "text": "给予解瘴丹救治",
+        "type": "spend_item",
+        "cost": {"type": "any_elixir", "count": 1},
+        "reward": {"type": "recipe_fragment", "count": 1}
+      },
+      {
+        "text": "搜身",
+        "type": "reward",
+        "reward": {"type": "gold", "amount_min": 30, "amount_max": 50, "miasma": 15}
+      },
+      {
+        "text": "离开",
+        "type": "nothing"
+      }
+    ]
   }
 }
