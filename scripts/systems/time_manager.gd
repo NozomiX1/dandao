@@ -18,6 +18,7 @@ var minute: int = 0
 var paused: bool = false
 
 var _accumulated: float = 0.0
+var _current_phase: String = ""
 
 func _process(_delta: float) -> void:
 	if paused:
@@ -37,7 +38,9 @@ func _advance_minute() -> void:
 			return
 	time_changed.emit(hour, minute)
 	var new_phase := get_phase()
-	phase_changed.emit(new_phase)
+	if new_phase != _current_phase:
+		_current_phase = new_phase
+		phase_changed.emit(new_phase)
 
 func _trigger_day_end() -> void:
 	paused = true
@@ -90,7 +93,8 @@ func advance_to_next_day() -> void:
 	paused = false
 	day_changed.emit(day)
 	time_changed.emit(hour, minute)
-	phase_changed.emit(get_phase())
+	_current_phase = get_phase()
+	phase_changed.emit(_current_phase)
 	var new_season := get_season()
 	if new_season != old_season:
 		season_changed.emit(new_season)

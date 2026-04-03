@@ -1,10 +1,10 @@
 extends CanvasModulate
 
 const TINTS := {
-	"morning": Color(1.0, 1.0, 1.0),
-	"afternoon": Color(1.0, 0.95, 0.85),
-	"evening": Color(0.85, 0.75, 0.65),
-	"night": Color(0.45, 0.45, 0.7),
+	"morning": Color(0.95, 0.95, 1.0),
+	"afternoon": Color(1.0, 0.9, 0.75),
+	"evening": Color(0.9, 0.65, 0.5),
+	"night": Color(0.35, 0.35, 0.6),
 }
 
 var _current_phase: String = ""
