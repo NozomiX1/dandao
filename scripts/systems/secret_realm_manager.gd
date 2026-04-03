@@ -54,6 +54,9 @@ func enter_realm(realm_id: String) -> void:
 	miasma_changed.emit(0)
 	_generate_map()
 	EventBus.realm_entered.emit(realm_id)
+	# Auto-unlock 解瘴丹 recipe on first entry to duzhanglin
+	if realm_id == "duzhanglin":
+		AlchemyManager.unlock_recipe("jiezhang")
 	var realm: Dictionary = realms[realm_id]
 	map_generated.emit(realm["name"])
 
