@@ -27,6 +27,7 @@ var miasma_immune_turns: int = 0
 var enemy_id: String = ""
 var enemy_data: Dictionary = {}
 var enemy_hp: int = 0
+var pending_elite: bool = false
 
 const ELEMENT_OVERCOME := {
 	"wood": "earth", "earth": "water", "water": "fire", "fire": "metal", "metal": "wood"
@@ -45,8 +46,11 @@ func get_beast(beast_id: String) -> Dictionary:
 
 func start_battle(beast_id: String) -> void:
 	enemy_id = beast_id
-	enemy_data = beasts[beast_id]
+	enemy_data = beasts[beast_id].duplicate(true)
 	enemy_hp = int(enemy_data["hp"])
+	if pending_elite:
+		pending_elite = false
+		_apply_elite_boost()
 	_calc_player_stats()
 	# Apply miasma ATK penalty
 	if SecretRealmManager.miasma_enabled:

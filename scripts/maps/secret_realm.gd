@@ -74,8 +74,7 @@ func _spawn_realm_beast(cfg: Dictionary, is_elite: bool) -> void:
 	var beast := BEAST_SCENE.instantiate()
 	gather_points.add_child(beast)
 	beast.setup(beast_id, Vector2(200, 140))
-	if is_elite:
-		BattleManager.call_deferred("_apply_elite_boost")
+	BattleManager.pending_elite = is_elite
 
 func _on_battle_ended(victory: bool) -> void:
 	if not SecretRealmManager.realm_active:
