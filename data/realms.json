@@ -27,5 +27,46 @@
         "allowed_types": ["battle", "gather", "event", "trap", "elite"]
       }
     ]
+  },
+  "duzhanglin": {
+    "name": "毒瘴林",
+    "layers": 7,
+    "boss_id": "dujiao",
+    "nodes_per_layer": [2, 3, 3, 3, 2, 2, 1],
+    "miasma": true,
+    "miasma_per_layer": 8,
+    "miasma_per_node": {
+      "battle": 5,
+      "elite": 5,
+      "gather": 3,
+      "trap": 10,
+      "spring": 0,
+      "treasure": 0,
+      "event": 0,
+      "boss": 5
+    },
+    "layer_config": [
+      {
+        "beast_pool": ["wugong", "duzhangchan"],
+        "gather_pool": ["duteng"],
+        "gather_quality_min": 0,
+        "gather_quality_max": 1,
+        "allowed_types": ["battle", "gather", "event", "spring", "treasure"]
+      },
+      {
+        "beast_pool": ["fugufu", "youmingshe"],
+        "gather_pool": ["duteng", "youminggu"],
+        "gather_quality_min": 1,
+        "gather_quality_max": 2,
+        "allowed_types": ["battle", "gather", "event", "spring", "treasure", "trap", "elite"]
+      },
+      {
+        "beast_pool": ["duxie", "fugufu"],
+        "gather_pool": ["youminggu", "xuechan"],
+        "gather_quality_min": 2,
+        "gather_quality_max": 3,
+        "allowed_types": ["battle", "gather", "event", "trap", "elite"]
+      }
+    ]
   }
 }
