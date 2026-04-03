@@ -99,5 +99,32 @@
     "base_sale": 85,
     "seasons": ["spring", "summer"],
     "wild_only": true
+  },
+  "duteng": {
+    "name": "毒藤蔓",
+    "element": "wood",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 55,
+    "seasons": ["spring", "summer"],
+    "wild_only": true
+  },
+  "youminggu": {
+    "name": "幽冥菇",
+    "element": "water",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 85,
+    "seasons": ["autumn", "winter"],
+    "wild_only": true
+  },
+  "xuechan": {
+    "name": "血蟾草",
+    "element": "wood",
+    "grow_days": 0,
+    "seed_cost": 0,
+    "base_sale": 110,
+    "seasons": ["summer", "autumn"],
+    "wild_only": true
   }
 }
