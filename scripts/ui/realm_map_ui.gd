@@ -67,10 +67,14 @@ func _on_show_map_requested() -> void:
 	_show()
 
 func _show() -> void:
+	var info_text := ""
 	if SecretRealmManager.current_layer >= 0:
-		info_label.text = "第%d层完成 — 选择下一个节点" % (SecretRealmManager.current_layer + 1)
+		info_text = "第%d层完成 — 选择下一个节点" % (SecretRealmManager.current_layer + 1)
 	else:
-		info_label.text = "选择起始节点"
+		info_text = "选择起始节点"
+	if SecretRealmManager.miasma_enabled and SecretRealmManager.miasma > 0:
+		info_text += "  瘴气: %d/100" % SecretRealmManager.miasma
+	info_label.text = info_text
 	panel.visible = true
 	get_tree().paused = true
 	map_canvas.queue_redraw()
