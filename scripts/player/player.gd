@@ -259,3 +259,13 @@ func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
 		var gained := int(base_exp * multipliers[clampi(quality, 0, 3)])
 		CultivationManager.add_exp(gained)
 		EventBus.show_floating_text.emit("+%d修为" % gained, tile_world, Color(0.7, 0.5, 1.0))
+	elif effect.get("type", "") == "clear_miasma":
+		if not SecretRealmManager.miasma_enabled:
+			EventBus.show_floating_text.emit("此处无瘴气", tile_world, Color(1.0, 0.4, 0.4))
+			Inventory.add_item(item_id)  # Refund
+			return
+		var multipliers := [0.5, 0.75, 1.0, 1.5]
+		var amount := int(int(effect.get("amount", 20)) * multipliers[clampi(quality, 0, 3)])
+		SecretRealmManager.reduce_miasma(amount)
+		var recipe_name: String = recipe.get("name", recipe_id)
+		EventBus.show_floating_text.emit("%s 瘴气 -%d" % [recipe_name, amount], tile_world, Color(0.5, 1.0, 0.8))
