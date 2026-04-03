@@ -41,6 +41,8 @@ func _on_node_selected(_layer: int, _index: int, node: Dictionary) -> void:
 	floor_label.text = "%s 第%d层" % [SecretRealmManager.realms[SecretRealmManager.current_realm]["name"], SecretRealmManager.current_layer + 1]
 	_clear_dynamic_content()
 	_reset_player_position()
+	# Miasma: node type accumulation
+	SecretRealmManager.add_miasma_for_node(node_type)
 
 	match node_type:
 		"battle":
@@ -112,9 +114,14 @@ func _check_gather_complete() -> void:
 func _do_spring_heal() -> void:
 	var heal_amount := int(BattleManager.player_max_hp * 0.5)
 	BattleManager.player_hp = mini(BattleManager.player_hp + heal_amount, BattleManager.player_max_hp)
+	if SecretRealmManager.miasma_enabled:
+		SecretRealmManager.reduce_miasma(30)
 	var player := get_tree().get_first_node_in_group("player")
 	if player:
-		EventBus.show_floating_text.emit("灵泉恢复！生命 +%d" % heal_amount, player.position - Vector2(0, 16), Color(0.4, 0.9, 1.0))
+		var text := "灵泉恢复！生命 +%d" % heal_amount
+		if SecretRealmManager.miasma_enabled and SecretRealmManager.miasma > 0:
+			text += " 瘴气 -30"
+		EventBus.show_floating_text.emit(text, player.position - Vector2(0, 16), Color(0.4, 0.9, 1.0))
 	var timer := get_tree().create_timer(1.0)
 	timer.timeout.connect(func(): SecretRealmManager.on_node_complete())
 
