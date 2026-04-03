@@ -22,6 +22,11 @@ var layer_loot: Array = []
 var spring_count: int = 0
 const MAX_SPRINGS := 2
 
+# --- Miasma state ---
+signal miasma_changed(value: int)
+var miasma: int = 0
+var miasma_enabled: bool = false
+
 func _ready() -> void:
 	_load_data()
 
@@ -44,6 +49,9 @@ func enter_realm(realm_id: String) -> void:
 	current_node_index = -1
 	visited_nodes = []
 	realm_active = true
+	miasma = 0
+	miasma_enabled = realms[realm_id].get("miasma", false)
+	miasma_changed.emit(0)
 	_generate_map()
 	EventBus.realm_entered.emit(realm_id)
 	var realm: Dictionary = realms[realm_id]
@@ -85,6 +93,9 @@ func select_node(layer: int, index: int) -> void:
 	visited_nodes.append({"layer": layer, "index": index})
 	var node: Dictionary = realm_map[layer][index]
 	node_selected.emit(layer, index, node)
+	# Miasma: layer accumulation
+	if miasma_enabled:
+		add_miasma_for_layer()
 
 func on_node_complete() -> void:
 	var node: Dictionary = realm_map[current_layer][current_node_index]
@@ -121,6 +132,47 @@ func get_layer_config_for(layer: int) -> Dictionary:
 	var configs: Array = realm["layer_config"]
 	var config_index := mini(layer / 2, configs.size() - 1)
 	return configs[config_index]
+
+func add_miasma_for_layer() -> void:
+	if not miasma_enabled:
+		return
+	var realm: Dictionary = realms[current_realm]
+	var amount: int = int(realm.get("miasma_per_layer", 0))
+	_add_miasma(amount)
+
+func add_miasma_for_node(node_type: String) -> void:
+	if not miasma_enabled:
+		return
+	var realm: Dictionary = realms[current_realm]
+	var per_node: Dictionary = realm.get("miasma_per_node", {})
+	var amount: int = int(per_node.get(node_type, 0))
+	_add_miasma(amount)
+
+func reduce_miasma(amount: int) -> void:
+	miasma = maxi(miasma - amount, 0)
+	miasma_changed.emit(miasma)
+
+func get_miasma_atk_penalty() -> float:
+	if miasma >= 90:
+		return 0.30
+	elif miasma >= 60:
+		return 0.20
+	elif miasma >= 30:
+		return 0.10
+	return 0.0
+
+func get_miasma_hp_tick_percent() -> float:
+	if miasma >= 90:
+		return 0.10
+	elif miasma >= 60:
+		return 0.05
+	return 0.0
+
+func _add_miasma(amount: int) -> void:
+	if amount <= 0:
+		return
+	miasma = mini(miasma + amount, 100)
+	miasma_changed.emit(miasma)
 
 # =========== Loot ===========
 
@@ -298,3 +350,5 @@ func _reset() -> void:
 	realm_loot = []
 	layer_loot = []
 	spring_count = 0
+	miasma = 0
+	miasma_enabled = false
