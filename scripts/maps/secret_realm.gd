@@ -21,7 +21,11 @@ func _ready() -> void:
 	EventBus.battle_ended.connect(_on_battle_ended)
 	get_tree().node_removed.connect(_on_node_removed)
 	if not SecretRealmManager.realm_active:
-		SecretRealmManager.enter_realm("lingquan")
+		var realm_id: String = SecretRealmManager.pending_realm
+		if realm_id == "":
+			realm_id = "lingquan"
+		SecretRealmManager.pending_realm = ""
+		SecretRealmManager.enter_realm(realm_id)
 		TimeManager.hour = mini(TimeManager.hour + 3, TimeManager.DAY_END_HOUR - 1)
 		TimeManager.time_changed.emit(TimeManager.hour, TimeManager.minute)
 		TimeManager.phase_changed.emit(TimeManager.get_phase())

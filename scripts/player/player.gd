@@ -247,9 +247,9 @@ func _enter_realm() -> void:
 		if CultivationManager.level < 2:
 			EventBus.show_floating_text.emit("瘴气太浓，修为不足以抵御", position - Vector2(0, 16), Color(1.0, 0.4, 0.4))
 			return
-		SecretRealmManager.enter_realm("duzhanglin")
+		SecretRealmManager.pending_realm = "duzhanglin"
 	else:
-		SecretRealmManager.enter_realm("lingquan")
+		SecretRealmManager.pending_realm = "lingquan"
 	GameManager.call_deferred("change_scene", "res://scenes/maps/secret_realm.tscn", "default_spawn")
 
 func _consume_elixir(item_id: String, tile_world: Vector2) -> void:

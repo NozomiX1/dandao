@@ -27,6 +27,9 @@ signal miasma_changed(value: int)
 var miasma: int = 0
 var miasma_enabled: bool = false
 
+# --- Pending entry (set before scene change, consumed by secret_realm._ready) ---
+var pending_realm: String = ""
+
 func _ready() -> void:
 	_load_data()
 
