@@ -110,5 +110,58 @@
     "exp": 28,
     "stones_min": 20,
     "stones_max": 40
+  },
+  "wugong": {
+    "name": "瘴气蜈蚣",
+    "element": "wood",
+    "hp": 55,
+    "atk": 12,
+    "def": 5,
+    "drops": [
+      {"item": "beast_wugong_leg", "chance": 1.0, "count_min": 1, "count_max": 2}
+    ],
+    "exp": 22,
+    "stones_min": 15,
+    "stones_max": 30
+  },
+  "fugufu": {
+    "name": "腐骨蝠",
+    "element": "water",
+    "hp": 70,
+    "atk": 15,
+    "def": 5,
+    "drops": [
+      {"item": "beast_fugufu_wing", "chance": 1.0, "count_min": 1, "count_max": 2}
+    ],
+    "exp": 32,
+    "stones_min": 25,
+    "stones_max": 45
+  },
+  "duxie": {
+    "name": "剧毒蝎",
+    "element": "metal",
+    "hp": 80,
+    "atk": 17,
+    "def": 8,
+    "drops": [
+      {"item": "beast_duxie_tail", "chance": 1.0, "count_min": 1, "count_max": 2}
+    ],
+    "exp": 38,
+    "stones_min": 30,
+    "stones_max": 55
+  },
+  "dujiao": {
+    "name": "毒蛟",
+    "element": "water",
+    "hp": 160,
+    "atk": 20,
+    "def": 12,
+    "drops": [
+      {"item": "recipe_fragment", "chance": 1.0, "count_min": 1, "count_max": 1},
+      {"item": "beast_dujiao_scale", "chance": 1.0, "count_min": 1, "count_max": 2}
+    ],
+    "exp": 80,
+    "stones_min": 60,
+    "stones_max": 100
   }
 }

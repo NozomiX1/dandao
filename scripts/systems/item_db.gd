@@ -14,6 +14,10 @@ const BEAST_MATERIAL_NAMES := {
 	"beast_shimoguai_core": "灵石矿",
 	"beast_youmingshe_scale": "幽蛇鳞",
 	"beast_duzhangchan_gland": "蟾毒腺",
+	"beast_wugong_leg": "蜈蚣足",
+	"beast_fugufu_wing": "腐蝠翼",
+	"beast_duxie_tail": "蝎尾针",
+	"beast_dujiao_scale": "毒蛟鳞",
 }
 
 func _ready() -> void:
