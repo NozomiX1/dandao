@@ -203,5 +203,35 @@
     "effect": {"type": "cultivation", "base_exp": 110},
     "mutant_effect": {"type": "cultivation", "base_exp": 220},
     "locked": true
+  },
+  "jiezhang": {
+    "name": "解瘴丹",
+    "materials": ["duteng", "qingzhi"],
+    "element_relation": "synergy",
+    "base_sale": 130,
+    "fire_targets": [0.35, 0.65],
+    "effect": {"type": "clear_miasma", "amount": 20},
+    "mutant_effect": {"type": "clear_miasma", "amount": 40},
+    "locked": true
+  },
+  "baidu": {
+    "name": "百毒抗性丹",
+    "materials": ["youminggu", "houtu"],
+    "element_relation": "clash",
+    "base_sale": 200,
+    "fire_targets": [0.45, 0.70],
+    "effect": {"type": "miasma_immunity", "turns": 3},
+    "mutant_effect": {"type": "miasma_immunity", "turns": 5},
+    "locked": true
+  },
+  "jiaolong": {
+    "name": "蛟龙精血丹",
+    "materials": ["xuechan", "beast_dujiao_scale"],
+    "element_relation": "synergy",
+    "base_sale": 450,
+    "fire_targets": [0.50, 0.68],
+    "effect": {"type": "heal_and_atk", "heal": 40, "atk_amount": 8, "turns": 3},
+    "mutant_effect": {"type": "heal_and_atk", "heal": 80, "atk_amount": 16, "turns": 3},
+    "locked": true
   }
 }
