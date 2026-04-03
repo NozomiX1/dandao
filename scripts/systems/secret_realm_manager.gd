@@ -90,14 +90,14 @@ func on_defeat() -> void:
 # =========== Node Selection ===========
 
 func select_node(layer: int, index: int) -> void:
+	var advancing_layer := miasma_enabled and layer > current_layer
 	current_layer = layer
 	current_node_index = index
 	layer_loot = []
 	visited_nodes.append({"layer": layer, "index": index})
 	var node: Dictionary = realm_map[layer][index]
 	node_selected.emit(layer, index, node)
-	# Miasma: layer accumulation
-	if miasma_enabled:
+	if advancing_layer:
 		add_miasma_for_layer()
 
 func on_node_complete() -> void:
@@ -297,8 +297,9 @@ func _weighted_pick(pool: Array) -> String:
 	return pool[0]["type"]
 
 func _pick_random_event() -> String:
-	var keys: Array = realm_events.keys()
-	return keys[randi() % keys.size()]
+	var realm: Dictionary = realms[current_realm]
+	var pool: Array = realm.get("event_pool", realm_events.keys())
+	return pool[randi() % pool.size()]
 
 func _generate_layer_edges(from_count: int, to_count: int) -> Array:
 	# Ensure every from-node has at least 1 out-edge, every to-node has at least 1 in-edge

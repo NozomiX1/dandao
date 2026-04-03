@@ -4,6 +4,7 @@
     "layers": 7,
     "boss_id": "shimoguai",
     "nodes_per_layer": [2, 3, 3, 3, 2, 2, 1],
+    "event_pool": ["sanxiu_encounter", "ancient_stele", "spirit_fruit_tree", "fog_fork", "wounded_beast"],
     "layer_config": [
       {
         "beast_pool": ["lingtu", "tulingsu"],
@@ -33,6 +34,7 @@
     "layers": 7,
     "boss_id": "dujiao",
     "nodes_per_layer": [2, 3, 3, 3, 2, 2, 1],
+    "event_pool": ["sanxiu_encounter", "ancient_stele", "spirit_fruit_tree", "fog_fork", "wounded_beast", "poison_spring", "rotten_garden", "poisoned_cultivator"],
     "miasma": true,
     "miasma_per_layer": 8,
     "miasma_per_node": {

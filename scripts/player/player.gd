@@ -257,22 +257,36 @@ func _consume_elixir(item_id: String, tile_world: Vector2) -> void:
 		return
 	var parts: PackedStringArray = item_id.split(":")
 	var recipe_id: String = parts[1]
-	var quality := int(parts[2])
 	var recipe := AlchemyManager.get_recipe(recipe_id)
 	var effect: Dictionary = recipe.get("effect", {})
 	if effect.get("type", "") == "cultivation":
 		var base_exp: int = effect.get("base_exp", 0)
+		var quality_str: String = parts[2]
+		var is_mutant := quality_str == "mutant"
+		if is_mutant:
+			var meffect: Dictionary = recipe.get("mutant_effect", effect)
+			base_exp = meffect.get("base_exp", base_exp)
 		var multipliers := [0.5, 0.75, 1.0, 1.5]
-		var gained := int(base_exp * multipliers[clampi(quality, 0, 3)])
+		var mult: float = 1.5 if is_mutant else multipliers[clampi(int(quality_str), 0, 3)]
+		var gained := int(base_exp * mult)
 		CultivationManager.add_exp(gained)
-		EventBus.show_floating_text.emit("+%d修为" % gained, tile_world, Color(0.7, 0.5, 1.0))
+		var recipe_name: String = recipe.get("name", recipe_id)
+		if is_mutant:
+			recipe_name += "·异"
+		EventBus.show_floating_text.emit("+%d修为 (%s)" % [gained, recipe_name], tile_world, Color(0.7, 0.5, 1.0))
 	elif effect.get("type", "") == "clear_miasma":
 		if not SecretRealmManager.miasma_enabled:
 			EventBus.show_floating_text.emit("此处无瘴气", tile_world, Color(1.0, 0.4, 0.4))
-			Inventory.add_item(item_id)  # Refund
+			Inventory.add_item(item_id)
 			return
+		var quality_str: String = parts[2]
+		var is_mutant := quality_str == "mutant"
+		var eff: Dictionary = recipe.get("mutant_effect", effect) if is_mutant else effect
 		var multipliers := [0.5, 0.75, 1.0, 1.5]
-		var amount := int(int(effect.get("amount", 20)) * multipliers[clampi(quality, 0, 3)])
+		var mult: float = 1.5 if is_mutant else multipliers[clampi(int(quality_str), 0, 3)]
+		var amount := int(int(eff.get("amount", 20)) * mult)
 		SecretRealmManager.reduce_miasma(amount)
 		var recipe_name: String = recipe.get("name", recipe_id)
+		if is_mutant:
+			recipe_name += "·异"
 		EventBus.show_floating_text.emit("%s 瘴气 -%d" % [recipe_name, amount], tile_world, Color(0.5, 1.0, 0.8))
