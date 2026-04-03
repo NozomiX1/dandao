@@ -134,6 +134,10 @@ func _resolve_item_reward(reward: Dictionary) -> String:
 			var amount_max: int = int(reward.get("amount_max", reward.get("amount", 50)))
 			var amount := randi_range(amount_min, amount_max)
 			Inventory.add_gold(amount)
+			var miasma_amount: int = int(reward.get("miasma", 0))
+			if miasma_amount > 0:
+				SecretRealmManager._add_miasma(miasma_amount)
+				return "[color=#ffdd55]获得 %d 灵石[/color] [color=#9944cc]瘴气 +%d[/color]" % [amount, miasma_amount]
 			return "[color=#ffdd55]获得 %d 灵石[/color]" % amount
 		"heal":
 			var percent: float = float(reward.get("percent", 30))
@@ -159,6 +163,10 @@ func _resolve_penalty(penalty: Dictionary) -> String:
 			var beast_id: String = pool[randi() % pool.size()]
 			_close_for_battle(beast_id)
 			return "[color=#ff6666]灵兽守护者出现了！[/color]"
+		"miasma":
+			var amount: int = int(penalty.get("amount", 10))
+			SecretRealmManager._add_miasma(amount)
+			return "[color=#9944cc]瘴气值 +%d[/color]" % amount
 	return ""
 
 func _close_for_battle(beast_id: String) -> void:
