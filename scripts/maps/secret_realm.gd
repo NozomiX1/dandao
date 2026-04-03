@@ -85,6 +85,11 @@ func _on_battle_ended(victory: bool) -> void:
 		if realm_event_ui and realm_event_ui.pending_battle_beast != "":
 			realm_event_ui.pending_battle_beast = ""
 		SecretRealmManager.on_node_complete()
+	elif BattleManager.state == BattleManager.State.IDLE:
+		# Fled from battle — clear beast and show map so player can retreat
+		for child in get_tree().get_nodes_in_group("beast"):
+			child.queue_free()
+		SecretRealmManager.show_map_requested.emit()
 
 func _spawn_realm_gatherables(cfg: Dictionary) -> void:
 	var gather_pool: Array = cfg["gather_pool"]
