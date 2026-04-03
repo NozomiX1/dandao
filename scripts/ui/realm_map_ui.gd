@@ -38,9 +38,6 @@ const NODE_ICONS := {
 
 var _node_positions: Array = []  # Array of layers, each = Array of Vector2 (local to map_canvas)
 var _reachable: Array = []       # Indices of reachable nodes in next layer
-var _pending_boss_layer: int = -1
-var _pending_boss_index: int = -1
-var _boss_confirm: PanelContainer = null
 
 func _ready() -> void:
 	panel.visible = false
@@ -196,12 +193,6 @@ func _on_map_input(event: InputEvent) -> void:
 	for idx in _reachable:
 		var node_pos: Vector2 = _node_positions[next_layer][idx]
 		if click_pos.distance_to(node_pos) <= NODE_RADIUS + 4:
-			var node: Dictionary = SecretRealmManager.realm_map[next_layer][idx]
-			if node["type"] == "boss":
-				_pending_boss_layer = next_layer
-				_pending_boss_index = idx
-				_show_boss_confirm()
-				return
 			hide_map()
 			SecretRealmManager.select_node(next_layer, idx)
 			return
