@@ -1,0 +1,7 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/ui/minimap_ui.gd" id="1_minimap"]
+
+[node name="MinimapUI" type="CanvasLayer"]
+layer = 15
+script = ExtResource("1_minimap")
