@@ -64,7 +64,7 @@ script = ExtResource("10_farmtiles")
 
 [node name="Zones" type="Node2D" parent="." unique_id=1552909032]
 
-[node name="HerbGarden" type="Area2D" parent="Zones" unique_id=849054873 groups=["herb_garden"]]
+[node name="HerbGarden" type="Area2D" parent="Zones" unique_id=849054873 groups=["herb_garden", "homestead_zone"]]
 position = Vector2(80, 200)
 collision_layer = 0
 script = ExtResource("2_zone")
@@ -74,7 +74,7 @@ zone_color = Color(0.2, 0.55, 0.2, 0.45)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/HerbGarden" unique_id=1821288027]
 shape = SubResource("RectangleShape2D_herb")
 
-[node name="AlchemyRoom" type="Area2D" parent="Zones" unique_id=786826769]
+[node name="AlchemyRoom" type="Area2D" parent="Zones" unique_id=786826769 groups=["homestead_zone"]]
 position = Vector2(240, 80)
 collision_layer = 0
 script = ExtResource("2_zone")
@@ -84,7 +84,7 @@ zone_color = Color(0.6, 0.3, 0.1, 0.45)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/AlchemyRoom" unique_id=255465071]
 shape = SubResource("RectangleShape2D_alchemy")
 
-[node name="Shop" type="Area2D" parent="Zones" unique_id=149345418]
+[node name="Shop" type="Area2D" parent="Zones" unique_id=149345418 groups=["homestead_zone"]]
 position = Vector2(400, 80)
 collision_layer = 0
 script = ExtResource("2_zone")
@@ -94,7 +94,7 @@ zone_color = Color(0.5, 0.4, 0.6, 0.45)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Shop" unique_id=1346763050]
 shape = SubResource("RectangleShape2D_shop")
 
-[node name="Bedroom" type="Area2D" parent="Zones" unique_id=1962584065]
+[node name="Bedroom" type="Area2D" parent="Zones" unique_id=1962584065 groups=["homestead_zone"]]
 position = Vector2(240, 200)
 collision_layer = 0
 script = ExtResource("2_zone")
@@ -155,7 +155,7 @@ position = Vector2(-48, 160)
 [node name="spawn_from_town" type="Marker2D" parent="Spawns" unique_id=1321672675]
 position = Vector2(528, 160)
 
-[node name="ExitToWilderness" type="Area2D" parent="." unique_id=1116278245]
+[node name="ExitToWilderness" type="Area2D" parent="." unique_id=1116278245 groups=["map_exit"]]
 position = Vector2(-72, 160)
 collision_layer = 0
 script = ExtResource("18_2dlsw")
@@ -167,7 +167,7 @@ label_direction = "←"
 [node name="CollisionShape2D" type="CollisionShape2D" parent="ExitToWilderness" unique_id=918749185]
 shape = SubResource("RectangleShape2D_wilderness_exit")
 
-[node name="ExitToTown" type="Area2D" parent="." unique_id=1504595963]
+[node name="ExitToTown" type="Area2D" parent="." unique_id=1504595963 groups=["map_exit"]]
 position = Vector2(552, 160)
 collision_layer = 0
 script = ExtResource("18_2dlsw")

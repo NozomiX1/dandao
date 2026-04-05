@@ -37,7 +37,7 @@ color = Color(0.16, 0.12, 0.1, 1)
 
 [node name="Zones" type="Node2D" parent="."]
 
-[node name="RecipeMerchant" type="Area2D" parent="Zones"]
+[node name="RecipeMerchant" type="Area2D" parent="Zones" groups=["npc_zone"]]
 position = Vector2(120, 100)
 collision_layer = 0
 script = ExtResource("2_bvu33")
@@ -47,7 +47,7 @@ zone_color = Color(0.6, 0.5, 0.2, 0.45)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/RecipeMerchant"]
 shape = SubResource("RectangleShape2D_npc")
 
-[node name="QuestBoard" type="Area2D" parent="Zones"]
+[node name="QuestBoard" type="Area2D" parent="Zones" groups=["npc_zone"]]
 position = Vector2(240, 80)
 collision_layer = 0
 script = ExtResource("2_bvu33")
@@ -57,7 +57,7 @@ zone_color = Color(0.7, 0.3, 0.3, 0.45)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/QuestBoard"]
 shape = SubResource("RectangleShape2D_board")
 
-[node name="Elder" type="Area2D" parent="Zones"]
+[node name="Elder" type="Area2D" parent="Zones" groups=["npc_zone"]]
 position = Vector2(360, 100)
 collision_layer = 0
 script = ExtResource("2_bvu33")
@@ -67,7 +67,7 @@ zone_color = Color(0.4, 0.3, 0.6, 0.45)
 [node name="CollisionShape2D" type="CollisionShape2D" parent="Zones/Elder"]
 shape = SubResource("RectangleShape2D_npc")
 
-[node name="MaterialMerchant" type="Area2D" parent="Zones"]
+[node name="MaterialMerchant" type="Area2D" parent="Zones" groups=["npc_zone"]]
 position = Vector2(240, 220)
 collision_layer = 0
 script = ExtResource("2_bvu33")
@@ -82,7 +82,7 @@ shape = SubResource("RectangleShape2D_npc")
 [node name="spawn_from_homestead" type="Marker2D" parent="Spawns"]
 position = Vector2(24, 160)
 
-[node name="ExitToHomestead" type="Area2D" parent="."]
+[node name="ExitToHomestead" type="Area2D" parent="." groups=["map_exit"]]
 position = Vector2(-8, 160)
 collision_layer = 0
 collision_mask = 1

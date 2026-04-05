@@ -23,6 +23,7 @@ func _create_realm_entrance() -> void:
 	entrance.collision_layer = 0
 	entrance.collision_mask = 1
 	add_child(entrance)
+	entrance.add_to_group("realm_entrance")
 
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()
@@ -58,6 +59,7 @@ func _create_duzhanglin_entrance() -> void:
 	entrance.collision_layer = 0
 	entrance.collision_mask = 1
 	add_child(entrance)
+	entrance.add_to_group("realm_entrance")
 
 	var shape := CollisionShape2D.new()
 	var rect := RectangleShape2D.new()

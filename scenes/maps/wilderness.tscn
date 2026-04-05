@@ -87,7 +87,7 @@ position = Vector2(336, 272)
 [node name="spawn_from_homestead" type="Marker2D" parent="Spawns" unique_id=734715034]
 position = Vector2(376, 160)
 
-[node name="ExitToHomestead" type="Area2D" parent="." unique_id=296012357]
+[node name="ExitToHomestead" type="Area2D" parent="." unique_id=296012357 groups=["map_exit"]]
 position = Vector2(392, 160)
 collision_layer = 0
 script = ExtResource("2_gghpx")
