@@ -21,6 +21,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="19_inv"]
 [ext_resource type="PackedScene" path="res://scenes/ui/shop.tscn" id="20_shop"]
 [ext_resource type="PackedScene" path="res://scenes/ui/codex.tscn" id="21_codex"]
+[ext_resource type="PackedScene" path="res://scenes/ui/minimap_ui.tscn" id="22_minimap"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_herb"]
 size = Vector2(80, 48)
@@ -129,6 +130,8 @@ position_smoothing_speed = 8.0
 script = ExtResource("4_daynight")
 
 [node name="HUD" parent="." unique_id=703590148 instance=ExtResource("5_hud")]
+
+[node name="MinimapUI" parent="." instance=ExtResource("22_minimap")]
 
 [node name="ZoneLabel" parent="." unique_id=1488005939 instance=ExtResource("6_zonelabel")]
 

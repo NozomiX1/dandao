@@ -17,6 +17,7 @@
 [ext_resource type="PackedScene" path="res://scenes/ui/material_shop.tscn" id="15_d6b7i"]
 [ext_resource type="Script" uid="uid://culiloq576yk" path="res://scripts/ui/floating_text.gd" id="16_q3uym"]
 [ext_resource type="PackedScene" path="res://scenes/ui/inventory.tscn" id="17_inv"]
+[ext_resource type="PackedScene" path="res://scenes/ui/minimap_ui.tscn" id="18_minimap"]
 
 [sub_resource type="RectangleShape2D" id="RectangleShape2D_npc"]
 size = Vector2(48, 48)
@@ -116,6 +117,8 @@ position_smoothing_speed = 8.0
 script = ExtResource("5_xfk0o")
 
 [node name="HUD" parent="." instance=ExtResource("6_450ml")]
+
+[node name="MinimapUI" parent="." instance=ExtResource("18_minimap")]
 
 [node name="ZoneLabel" parent="." instance=ExtResource("7_8j2wx")]
 
