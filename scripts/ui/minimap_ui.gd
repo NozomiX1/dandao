@@ -88,13 +88,16 @@ func _build_ui() -> void:
 	_overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_overlay.draw.connect(_on_overlay_draw)
 	_panel.add_child(_overlay)
+	_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 func _find_bounds() -> void:
 	var tl_node := get_tree().get_first_node_in_group("minimap_topleft")
 	var br_node := get_tree().get_first_node_in_group("minimap_bottomright")
 	if tl_node and br_node:
-		_map_origin = tl_node.global_position
-		_map_size = br_node.global_position - tl_node.global_position
+		var size: Vector2 = br_node.global_position - tl_node.global_position
+		if size.x > 0 and size.y > 0:
+			_map_origin = tl_node.global_position
+			_map_size = size
 
 func _configure_camera() -> void:
 	_camera.position = _map_origin + _map_size / 2.0
