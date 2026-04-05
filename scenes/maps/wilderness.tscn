@@ -21,6 +21,12 @@ size = Vector2(16, 320)
 [node name="Wilderness" type="Node2D" unique_id=494050471]
 script = ExtResource("1_xe0g2")
 
+[node name="MinimapTL" type="Marker2D" parent="." groups=["minimap_topleft"]]
+position = Vector2(0, 0)
+
+[node name="MinimapBR" type="Marker2D" parent="." groups=["minimap_bottomright"]]
+position = Vector2(400, 320)
+
 [node name="Background" type="ColorRect" parent="." unique_id=365151191]
 offset_right = 400.0
 offset_bottom = 320.0

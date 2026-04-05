@@ -46,6 +46,12 @@ size = Vector2(16, 320)
 [node name="Homestead" type="Node2D" unique_id=1533145842]
 script = ExtResource("1_oo8s2")
 
+[node name="MinimapTL" type="Marker2D" parent="." groups=["minimap_topleft"]]
+position = Vector2(-80, -40)
+
+[node name="MinimapBR" type="Marker2D" parent="." groups=["minimap_bottomright"]]
+position = Vector2(560, 360)
+
 [node name="Background" type="ColorRect" parent="." unique_id=299536559]
 offset_left = -80.0
 offset_top = -40.0
